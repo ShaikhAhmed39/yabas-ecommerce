@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { resolveWishlist } from '@/utils/wishlistMerge';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/context/AuthContext';
 
@@ -9,6 +10,7 @@ interface Ctx {
 }
 const WishlistContext = createContext<Ctx | undefined>(undefined);
 const KEY = 'yabas-wishlist-v1';
+const OWNER_KEY = 'yabas-wishlist-owner-v1'; // 'guest' or the account id this browser's list belongs to
 
 function load(): string[] {
   try {
@@ -17,9 +19,16 @@ function load(): string[] {
   } catch { return []; }
 }
 
+function storedOwner(): string {
+  try { return localStorage.getItem(OWNER_KEY) || 'guest'; } catch { return 'guest'; }
+}
+function setOwner(o: string) {
+  try { localStorage.setItem(OWNER_KEY, o); } catch { /* ignore */ }
+}
+
 /** Saved pieces live in this browser, and are also synced to the account (or guest session) so they follow the customer. */
 export function WishlistProvider({ children }: { children: ReactNode }) {
-  const { user } = useAuth();
+  const { user, loading: authLoading } = useAuth();
   const [ids, setIds] = useState<Set<string>>(() => new Set(load()));
   const syncedFor = useRef<string | null>(null);
 
@@ -28,20 +37,34 @@ export function WishlistProvider({ children }: { children: ReactNode }) {
   }, [ids]);
 
   const userId = user?.id ?? null;
+  const owner = user ? (user.is_anonymous ? 'guest' : user.id) : null;
+
+  // Signed out (or the session ended): the list on this device belonged to the account, so it must not stay visible
+  // and must never be copied into the next person's account. The account keeps its own copy online.
   useEffect(() => {
-    if (!userId || syncedFor.current === userId) return;
+    if (owner || authLoading) return; // wait until the saved session has been looked up
+    syncedFor.current = null;
+    if (storedOwner() !== 'guest') {
+      setIds(new Set());
+      try { localStorage.removeItem(KEY); } catch { /* ignore */ }
+      setOwner('guest');
+    }
+  }, [owner, authLoading]);
+
+  useEffect(() => {
+    if (!userId || !owner || syncedFor.current === userId) return;
     syncedFor.current = userId;
     void (async () => {
       const { data } = await supabase.from('wishlist_items').select('product_id');
-      const server = new Set((data ?? []).map((r: { product_id: string }) => r.product_id));
-      const local = load();
-      const missing = local.filter((id) => !server.has(id));
-      if (missing.length) {
-        await supabase.from('wishlist_items').upsert(missing.map((product_id) => ({ user_id: userId, product_id })), { onConflict: 'user_id,product_id', ignoreDuplicates: true });
+      const server = (data ?? []).map((r: { product_id: string }) => r.product_id);
+      const { ids: merged, toUpload } = resolveWishlist(storedOwner(), owner, server, load());
+      if (toUpload.length) {
+        await supabase.from('wishlist_items').upsert(toUpload.map((product_id) => ({ user_id: userId, product_id })), { onConflict: 'user_id,product_id', ignoreDuplicates: true });
       }
-      setIds(new Set([...server, ...local]));
-    })().catch(() => { /* wishlist stays local */ });
-  }, [userId]);
+      setOwner(owner);
+      setIds(new Set(merged));
+    })().catch(() => { syncedFor.current = null; /* wishlist stays local */ });
+  }, [userId, owner]);
 
   const toggle = useCallback((id: string) => {
     setIds((prev) => {
