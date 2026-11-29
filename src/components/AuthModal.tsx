@@ -160,16 +160,16 @@ export function AuthModal({ open, onClose, title }: AuthModalProps) {
     <div className="fixed inset-0 z-[120] flex items-end justify-center animate-fade-in sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-labelledby={`${uid}-title`}>
       <div className="absolute inset-0 bg-onyx-500/60 backdrop-blur-sm" onClick={recovering ? undefined : onClose} />
 
-      <div className="relative max-h-[94vh] w-full max-w-[440px] overflow-y-auto rounded-t-2xl bg-white shadow-medium animate-scale-in sm:rounded-2xl">
+      <div className="relative max-h-[94vh] w-full max-w-[440px] overflow-y-auto rounded-t-2xl bg-white shadow-medium animate-scale-in [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:rounded-2xl">
         {!recovering && (
           <button onClick={onClose} aria-label="Close" className="absolute right-3 top-3 grid h-10 w-10 place-items-center rounded-full text-ink/70 hover:bg-black/5 hover:text-ink">
             <X className="h-5 w-5" />
           </button>
         )}
 
-        <div className="px-6 pb-7 pt-8 sm:px-8">
-          <div className="mb-5 text-center">
-            <img src="/yabas_logo.png" alt="" width={56} height={56} className="mx-auto mb-3 h-14 w-14 rounded-full object-cover ring-1 ring-cream-400" onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }} />
+        <div className="px-6 pb-6 pt-6 sm:px-8">
+          <div className="mb-4 text-center">
+            <img src="/yabas_logo.png" alt="" width={48} height={48} className="mx-auto mb-2 h-12 w-12 rounded-full object-cover ring-1 ring-cream-400" onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }} />
             <p className="font-display text-lg tracking-[0.16em] text-ink">YABA&apos;S</p>
           </div>
 
@@ -185,7 +185,7 @@ export function AuthModal({ open, onClose, title }: AuthModalProps) {
           )}
 
           <h2 id={`${uid}-title`} className="font-display text-2xl text-ink">{heading}</h2>
-          <p className="mb-5 mt-1 text-sm text-ink/70">{subheading}</p>
+          <p className="mb-4 mt-1 text-sm text-ink/70">{subheading}</p>
 
           {error && (
             <div role="alert" className="mb-4 rounded-md border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-800">{error}</div>
@@ -196,7 +196,7 @@ export function AuthModal({ open, onClose, title }: AuthModalProps) {
             </div>
           )}
 
-          <form onSubmit={handleSubmit} className="space-y-4" noValidate={false}>
+          <form onSubmit={handleSubmit} className="space-y-3.5" noValidate={false}>
             {activeMode !== 'recovery' && (
               <div>
                 <label htmlFor={`${uid}-email`} className={labelClass}>Email address</label>
@@ -210,15 +210,10 @@ export function AuthModal({ open, onClose, title }: AuthModalProps) {
 
             {activeMode !== 'forgot' && (
               <div>
-                <div className="mb-1.5 flex items-center justify-between">
+                <div className="mb-1.5">
                   <label htmlFor={`${uid}-password`} className="block text-[13px] font-medium text-ink">
                     {activeMode === 'recovery' ? 'New password' : 'Password'}
                   </label>
-                  {activeMode === 'signin' && (
-                    <button type="button" onClick={() => switchMode('forgot')} className="min-h-8 text-[13px] font-medium text-ink underline underline-offset-2 hover:text-gold-600">
-                      Forgot password?
-                    </button>
-                  )}
                 </div>
                 <div className="relative">
                   <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-ink/55" aria-hidden />
@@ -233,6 +228,13 @@ export function AuthModal({ open, onClose, title }: AuthModalProps) {
                   </button>
                 </div>
                 {activeMode !== 'signin' && <p className="mt-1.5 text-xs text-ink/65">Use at least {MIN_PASSWORD} characters.</p>}
+                {activeMode === 'signin' && (
+                  <div className="mt-1 flex justify-end">
+                    <button type="button" onClick={() => switchMode('forgot')} className="min-h-9 text-[13px] font-medium text-ink underline underline-offset-2 hover:text-gold-600">
+                      Forgot password?
+                    </button>
+                  </div>
+                )}
               </div>
             )}
 
@@ -264,7 +266,7 @@ export function AuthModal({ open, onClose, title }: AuthModalProps) {
             </div>
           )}
 
-          <p className="mt-6 flex items-center justify-center gap-2 text-xs text-ink/65">
+          <p className="mt-4 flex items-center justify-center gap-2 text-xs text-ink/65">
             <ShieldCheck className="h-4 w-4" aria-hidden /> Secure sign-in. Your details stay private.
           </p>
         </div>
