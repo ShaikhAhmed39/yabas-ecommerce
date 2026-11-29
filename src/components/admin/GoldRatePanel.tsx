@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Loader2, RefreshCw } from 'lucide-react';
+import { JewelLoader } from '@/components/JewelLoader';
+import { RefreshCw } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { errorMessage } from '@/lib/api';
 import { formatDate } from '@/lib/orders';
@@ -41,7 +42,7 @@ export function GoldRatePanel() {
     setMsg({ kind: 'ok', text: `Saved. The website now shows ${inr(st.final_rate ?? 0)} per gram.` });
   }
 
-  if (!s) return <div className="flex justify-center py-12"><Loader2 className="h-6 w-6 animate-spin text-onyx-300" /></div>;
+  if (!s) return <div className="flex justify-center py-12"><JewelLoader size={24} className="text-onyx-300" /></div>;
 
   return (
     <div className="space-y-5">
@@ -68,7 +69,7 @@ export function GoldRatePanel() {
           </div>
 
           <button className={btnPrimary} disabled={busy || !changed} onClick={() => void save()}>
-            {busy && <Loader2 className="h-4 w-4 animate-spin" />} Save margin
+            {busy && <JewelLoader size={18} />} Save margin
           </button>
           {msg && <Notice kind={msg.kind}>{msg.text}</Notice>}
           <p className="text-xs text-ink/55">The change shows on the website within a minute. The market rate refreshes by itself 3 times a day on weekdays; your margin is applied every time. To match another website such as Indriya, adjust the margin until the preview equals their per-gram rate.</p>

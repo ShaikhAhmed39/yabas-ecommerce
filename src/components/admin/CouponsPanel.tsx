@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Loader2, Plus, Trash2 } from 'lucide-react';
+import { JewelLoader } from '@/components/JewelLoader';
+import { Plus, Trash2 } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { errorMessage } from '@/lib/api';
 import { formatDate } from '@/lib/orders';
@@ -70,7 +71,7 @@ export function CouponsPanel() {
             <Field label="Total uses allowed" hint="Empty = unlimited"><input type="number" min={0} value={f.usage_limit} onChange={(e) => s('usage_limit', e.target.value)} className={inputCls} /></Field>
             <Field label="Uses per customer"><input type="number" min={1} value={f.per_user_limit} onChange={(e) => s('per_user_limit', e.target.value)} className={inputCls} /></Field>
             <Field label="Note (internal)"><input value={f.description} onChange={(e) => s('description', e.target.value)} className={inputCls} /></Field>
-            <div className="flex gap-3 sm:col-span-2 lg:col-span-3"><button disabled={busy} className={btnPrimary}>{busy && <Loader2 className="h-4 w-4 animate-spin" />}Create coupon</button><button type="button" onClick={() => setOpen(false)} className={btnGhost}>Cancel</button></div>
+            <div className="flex gap-3 sm:col-span-2 lg:col-span-3"><button disabled={busy} className={btnPrimary}>{busy && <JewelLoader size={18} />}Create coupon</button><button type="button" onClick={() => setOpen(false)} className={btnGhost}>Cancel</button></div>
           </form>
         </Card>
       )}

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { JewelLoader } from '@/components/JewelLoader';
 import {
-  AlertCircle, AlertTriangle, CheckCircle2, ChevronDown, ChevronLeft, ChevronRight, ExternalLink, Loader2, PackageCheck,
+  AlertCircle, AlertTriangle, CheckCircle2, ChevronDown, ChevronLeft, ChevronRight, ExternalLink, PackageCheck,
   RefreshCw, Search, Truck,
 } from 'lucide-react';
 import { ApiError, callFunction, errorMessage } from '@/lib/api';
@@ -227,7 +228,7 @@ export function OrdersPanel() {
             />
           </div>
           <button type="button" onClick={() => void load()} disabled={loading} className={btnGhost + ' !rounded-xl !px-4 !py-2 text-sm'}>
-            <RefreshCw size={14} className={loading ? 'animate-spin' : ''} /> Refresh
+            {loading ? <JewelLoader size={18} /> : <RefreshCw size={14} />} Refresh
           </button>
         </div>
       </div>
@@ -264,7 +265,7 @@ export function OrdersPanel() {
       {notice && <div role="status" className="flex items-start gap-2 rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-700"><CheckCircle2 size={16} className="mt-0.5 shrink-0" /><span>{notice}</span></div>}
 
       {loading && !data ? (
-        <div className="flex items-center justify-center rounded-2xl bg-cream-50 py-16 shadow-soft"><Loader2 className="h-7 w-7 animate-spin text-gold-500" /><span className="ml-3 text-sm text-onyx-200">Loading orders…</span></div>
+        <div className="flex items-center justify-center rounded-2xl bg-cream-50 py-16 shadow-soft"><JewelLoader size={28} className="text-gold-500" /><span className="ml-3 text-sm text-onyx-200">Loading orders…</span></div>
       ) : data && data.orders.length === 0 ? (
         <div className="rounded-2xl border border-gold-200/20 bg-cream-50 py-16 text-center shadow-soft">
           <PackageCheck className="mx-auto mb-3 h-10 w-10 text-onyx-100/40" />
@@ -385,7 +386,7 @@ function OrderRow(props: {
                 {ship?.status === 'failed' && <p className="mb-2 text-sm text-red-700"><strong>Booking failed:</strong> {ship.error ?? 'Unknown error'}</p>}
                 <p className="mb-3 text-sm text-stone-700">{ship ? 'Fix the problem above (address, courier wallet balance, pickup address) and retry.' : 'Books the courier, assigns an AWB and schedules the pickup in one step.'}</p>
                 <button type="button" disabled={isBusy(`ship-${o.id}`)} onClick={() => props.onCreate(!!ship)} className={btnPrimary}>
-                  {isBusy(`ship-${o.id}`) ? <Loader2 size={14} className="animate-spin" /> : <Truck size={14} />} {ship ? 'Retry booking' : 'Create shipment'}
+                  {isBusy(`ship-${o.id}`) ? <JewelLoader size={18} /> : <Truck size={14} />} {ship ? 'Retry booking' : 'Create shipment'}
                 </button>
               </div>
             )}
@@ -404,7 +405,7 @@ function OrderRow(props: {
                 </p>
                 <div className="flex flex-wrap gap-2">
                   <button type="button" disabled={!ship.awb_code || isBusy(`refresh-${ship.id}`)} onClick={() => props.onShipmentAction(ship, 'refresh', 'Tracking refreshed.')} className={btnGhost}>
-                    <RefreshCw size={12} className={isBusy(`refresh-${ship.id}`) ? 'animate-spin' : ''} /> Refresh tracking
+                    {isBusy(`refresh-${ship.id}`) ? <JewelLoader size={18} /> : <RefreshCw size={12} />} Refresh tracking
                   </button>
                   <button type="button" disabled={isBusy(`label-${ship.id}`)} onClick={() => ship.label_url ? window.open(ship.label_url, '_blank', 'noopener,noreferrer') : props.onShipmentAction(ship, 'label', 'Label ready.')} className={btnGhost}>
                     Print label

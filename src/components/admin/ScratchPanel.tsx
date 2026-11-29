@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Loader2, Plus, Trash2 } from 'lucide-react';
+import { JewelLoader } from '@/components/JewelLoader';
+import { Plus, Trash2 } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { errorMessage } from '@/lib/api';
 import { useStoreConfig } from '@/lib/storeConfig';
@@ -94,7 +95,7 @@ export function ScratchPanel() {
             <Field label="Minimum order (₹)"><input type="number" min={0} value={f.min_order} onChange={(e) => s('min_order', e.target.value)} className={inputCls} /></Field>
             <Field label="Valid for (days)"><input type="number" min={1} max={365} value={f.valid_days} onChange={(e) => s('valid_days', e.target.value)} className={inputCls} /></Field>
             <Field label="Chance weight" hint="Higher = more often"><input type="number" min={1} value={f.weight} onChange={(e) => s('weight', e.target.value)} className={inputCls} /></Field>
-            <div className="flex gap-3 sm:col-span-2 lg:col-span-3"><button disabled={busy} className={btnPrimary}>{busy && <Loader2 className="h-4 w-4 animate-spin" />}Add prize</button><button type="button" onClick={() => setOpen(false)} className={btnGhost}>Cancel</button></div>
+            <div className="flex gap-3 sm:col-span-2 lg:col-span-3"><button disabled={busy} className={btnPrimary}>{busy && <JewelLoader size={18} />}Add prize</button><button type="button" onClick={() => setOpen(false)} className={btnGhost}>Cancel</button></div>
           </form>
         )}
         <ul className="mt-4 divide-y divide-cream-300">

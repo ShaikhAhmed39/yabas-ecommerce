@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { CheckCircle2, Loader2, RefreshCw, TriangleAlert, XCircle } from 'lucide-react';
+import { JewelLoader } from '@/components/JewelLoader';
+import { CheckCircle2, RefreshCw, TriangleAlert, XCircle } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { errorMessage } from '@/lib/api';
 import { formatDate } from '@/lib/orders';
@@ -79,7 +80,7 @@ export function HealthPanel({ go }: { go: (section: string) => void }) {
   };
   useEffect(() => { void load(); }, []);
 
-  if (busy && !h) return <p className="flex items-center justify-center gap-2 py-16 text-ink/60"><Loader2 className="h-5 w-5 animate-spin" />Checking…</p>;
+  if (busy && !h) return <p className="flex items-center justify-center gap-2 py-16 text-ink/60"><JewelLoader size={20} />Checking…</p>;
   if (err || !h) return <Notice kind="error">{err ?? 'No data.'}</Notice>;
 
   const groups = buildRows(h);
@@ -94,7 +95,7 @@ export function HealthPanel({ go }: { go: (section: string) => void }) {
           {bad > 0 ? <strong className="text-red-700">{bad} problem{bad === 1 ? '' : 's'} need fixing</strong> : warn > 0 ? <strong className="text-amber-700">{warn} thing{warn === 1 ? '' : 's'} to look at</strong> : <strong className="text-emerald-700">Everything looks healthy</strong>}
           {h.checked_at ? <span className="text-ink/55"> · checked {formatDate(String(h.checked_at), true)}</span> : null}
         </p>
-        <button onClick={() => void load()} className={btnGhost}><RefreshCw className={`h-4 w-4 ${busy ? 'animate-spin' : ''}`} />Check again</button>
+        <button onClick={() => void load()} className={btnGhost}>{busy ? <JewelLoader size={18} /> : <RefreshCw className="h-4 w-4" />}Check again</button>
       </div>
       {groups.map((g) => (
         <Card key={g.group} title={g.group}>

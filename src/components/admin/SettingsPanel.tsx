@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Loader2 } from 'lucide-react';
+import { JewelLoader } from '@/components/JewelLoader';
 import { supabase } from '@/lib/supabase';
 import { errorMessage } from '@/lib/api';
 import { useStoreConfig, type StoreConfig } from '@/lib/storeConfig';
@@ -70,7 +70,7 @@ export function SettingsPanel() {
       <Card title="Courier (Shiprocket) and payment keys">
         <p className="text-sm leading-6 text-ink/75">For safety, secret keys are never typed into this website. They live in Supabase → Edge Functions → Secrets. Razorpay is already set. To switch Shiprocket from test mode to live, add the secrets listed in <code>docs/DEPLOY.md</code> (<code>SHIPROCKET_API_EMAIL</code>, <code>SHIPROCKET_API_PASSWORD</code>, <code>SHIPROCKET_PICKUP_LOCATION</code>, <code>SHIPROCKET_PICKUP_PINCODE</code>, <code>SHIPROCKET_WEBHOOK_TOKEN</code>, then <code>SHIPPING_MODE=live</code>). The Orders tab shows a “live” or “test” badge so you can confirm which mode is active.</p>
       </Card>
-      <div className="sticky bottom-16 z-10 rounded-xl border border-cream-400 bg-white/95 p-3 shadow-medium backdrop-blur lg:bottom-4"><button disabled={busy} className={`${btnPrimary} w-full`}>{busy && <Loader2 className="h-4 w-4 animate-spin" />}Save settings</button></div>
+      <div className="sticky bottom-16 z-10 rounded-xl border border-cream-400 bg-white/95 p-3 shadow-medium backdrop-blur lg:bottom-4"><button disabled={busy} className={`${btnPrimary} w-full`}>{busy && <JewelLoader size={18} />}Save settings</button></div>
     </form>
   );
 }

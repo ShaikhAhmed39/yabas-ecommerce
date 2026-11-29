@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { Loader2, X } from 'lucide-react';
+import { JewelLoader } from '@/components/JewelLoader';
+import { X } from 'lucide-react';
 
 export interface DialogConfig {
   title: string;
@@ -102,7 +103,7 @@ export function ActionDialog({ config, onClose }: { config: DialogConfig | null;
             ref={confirmBtn} type="submit" disabled={busy}
             className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium text-white disabled:opacity-60 ${config.tone === 'danger' ? 'bg-red-700 hover:bg-red-800' : 'bg-onyx-300 hover:bg-onyx-200'}`}
           >
-            {busy && <Loader2 size={14} className="animate-spin" />} {config.confirmLabel}
+            {busy && <JewelLoader size={18} />} {config.confirmLabel}
           </button>
         </div>
       </form>

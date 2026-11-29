@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { JewelLoader } from '@/components/JewelLoader';
-import { X, Mail, Lock, Sparkles, Eye, EyeOff, CheckCircle2 } from 'lucide-react';
+import { X, Mail, Lock, Eye, EyeOff, CheckCircle2, ShieldCheck } from 'lucide-react';
+import { TurnstileBox } from '@/components/TurnstileBox';
 import { useAuth } from '@/context/AuthContext';
 import { POLICY_LINKS } from '@/lib/policies';
 
@@ -36,6 +37,9 @@ export function AuthModal({ open, onClose, title }: AuthModalProps) {
   const [error, setError] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(null);
   const [agree, setAgree] = useState(false);
+  const [token, setToken] = useState<string | null>(null);
+  const [captchaDown, setCaptchaDown] = useState(false);
+  const [resetKey, setResetKey] = useState(0);
   const firstField = useRef<HTMLInputElement>(null);
   const uid = useId();
 
@@ -52,6 +56,8 @@ export function AuthModal({ open, onClose, title }: AuthModalProps) {
       setPassword('');
       setShowPassword(false);
       setAgree(false);
+      setCaptchaDown(false);
+      setResetKey((k) => k + 1);
     }
   }, [open]);
 
@@ -74,6 +80,7 @@ export function AuthModal({ open, onClose, title }: AuthModalProps) {
     setError(null);
     setInfo(null);
     setMode(next);
+    setResetKey((k) => k + 1);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -91,14 +98,21 @@ export function AuthModal({ open, onClose, title }: AuthModalProps) {
       return;
     }
 
+    const needsCheck = activeMode !== 'recovery';
+    if (needsCheck && !token && !captchaDown) {
+      setError('Please wait for the security check to finish (or tick the box) and try again.');
+      return;
+    }
+    const ct = token ?? undefined;
+
     setLoading(true);
     try {
       if (activeMode === 'signin') {
-        const r = await signIn(email, password);
+        const r = await signIn(email, password, ct);
         if (r.error) setError(friendlyError(r.error));
         else onClose();
       } else if (activeMode === 'signup') {
-        const r = await signUp(email, password);
+        const r = await signUp(email, password, ct);
         if (r.error) setError(friendlyError(r.error));
         else if (r.needsConfirmation) {
           setInfo(`We sent a confirmation link to ${email.trim()}. Open it to activate your account, then sign in.`);
@@ -106,7 +120,7 @@ export function AuthModal({ open, onClose, title }: AuthModalProps) {
           setPassword('');
         } else onClose();
       } else if (activeMode === 'forgot') {
-        const r = await sendPasswordReset(email);
+        const r = await sendPasswordReset(email, ct);
         // Same message whether or not the account exists: never reveal who is registered.
         if (r.error && /rate limit|too many/i.test(r.error)) setError(friendlyError(r.error));
         else setInfo('If an account exists for that email, a password-reset link is on its way.');
@@ -120,144 +134,139 @@ export function AuthModal({ open, onClose, title }: AuthModalProps) {
       }
     } finally {
       setLoading(false);
+      setToken(null);
+      setResetKey((k) => k + 1);
     }
   };
 
   const heading =
-    activeMode === 'signin' ? title || 'Welcome Back'
-    : activeMode === 'signup' ? "Create Your Yaba's Account"
-    : activeMode === 'forgot' ? 'Reset Your Password'
-    : 'Choose a New Password';
+    activeMode === 'signin' ? title || 'Sign in'
+    : activeMode === 'signup' ? 'Create your account'
+    : activeMode === 'forgot' ? 'Reset your password'
+    : 'Choose a new password';
 
   const subheading =
-    activeMode === 'signin' ? 'Sign in to track orders, returns and checkout faster'
-    : activeMode === 'signup' ? 'Create an account to save your orders and track every parcel'
-    : activeMode === 'forgot' ? "Enter your email and we'll send you a reset link"
-    : 'Pick a new password for your account';
+    activeMode === 'signin' ? 'Sign in to track orders, returns and check out faster.'
+    : activeMode === 'signup' ? 'Save your orders and track every parcel in one place.'
+    : activeMode === 'forgot' ? "Enter your email and we'll send you a reset link."
+    : 'Pick a new password for your account.';
 
   const inputClass =
-    'w-full pl-10 pr-4 py-3 bg-cream-200/50 border border-gold-200/40 rounded-xl text-sm text-onyx-300 placeholder:text-onyx-100/50 focus:outline-none focus:border-gold-400 focus:ring-2 focus:ring-gold-200/30 transition-all';
+    'w-full h-12 rounded-md border border-ink/25 bg-white pl-11 pr-4 text-[15px] text-ink placeholder:text-ink/45 focus:border-onyx-300 focus:outline-none focus:ring-2 focus:ring-gold-300/50 transition-colors';
+  const labelClass = 'mb-1.5 block text-[13px] font-medium text-ink';
+  const showTabs = !recovering && activeMode !== 'forgot';
 
   return (
-    <div className="fixed inset-0 z-[120] flex items-center justify-center p-4 animate-fade-in" role="dialog" aria-modal="true" aria-labelledby={`${uid}-title`}>
-      <div className="absolute inset-0 bg-onyx-500/60 backdrop-blur-md" onClick={recovering ? undefined : onClose} />
+    <div className="fixed inset-0 z-[120] flex items-end justify-center animate-fade-in sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-labelledby={`${uid}-title`}>
+      <div className="absolute inset-0 bg-onyx-500/60 backdrop-blur-sm" onClick={recovering ? undefined : onClose} />
 
-      <div className="relative w-full max-w-md bg-cream-100 rounded-3xl shadow-medium overflow-hidden animate-scale-in max-h-[92vh] overflow-y-auto">
-        <div className="relative bg-gradient-to-br from-onyx-300 to-onyx-400 px-6 pt-8 pb-12 text-center">
-          {!recovering && (
-            <button onClick={onClose} aria-label="Close" className="absolute top-4 right-4 text-cream-300 hover:text-cream-100 transition-colors">
-              <X className="h-5 w-5" />
-            </button>
-          )}
-          <div className="w-14 h-14 rounded-full gold-gradient flex items-center justify-center mx-auto mb-3 shadow-gold">
-            <Sparkles className="h-6 w-6 text-cream-100" />
+      <div className="relative max-h-[94vh] w-full max-w-[440px] overflow-y-auto rounded-t-2xl bg-white shadow-medium animate-scale-in sm:rounded-2xl">
+        {!recovering && (
+          <button onClick={onClose} aria-label="Close" className="absolute right-3 top-3 grid h-10 w-10 place-items-center rounded-full text-ink/70 hover:bg-black/5 hover:text-ink">
+            <X className="h-5 w-5" />
+          </button>
+        )}
+
+        <div className="px-6 pb-7 pt-8 sm:px-8">
+          <div className="mb-5 text-center">
+            <img src="/yabas_logo.png" alt="" width={56} height={56} className="mx-auto mb-3 h-14 w-14 rounded-full object-cover ring-1 ring-cream-400" onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }} />
+            <p className="font-display text-lg tracking-[0.16em] text-ink">YABA&apos;S</p>
           </div>
-          <h2 id={`${uid}-title`} className="font-display text-2xl font-bold text-cream-100">{heading}</h2>
-          <p className="text-sm text-cream-300 mt-1.5">{subheading}</p>
-        </div>
 
-        <div className="px-6 py-6 -mt-6 bg-cream-100 rounded-t-3xl">
+          {showTabs && (
+            <div role="tablist" aria-label="Sign in or create account" className="mb-6 grid grid-cols-2 border-b border-ink/15">
+              {(['signin', 'signup'] as const).map((m) => (
+                <button key={m} role="tab" type="button" aria-selected={activeMode === m} onClick={() => switchMode(m)}
+                  className={`-mb-px min-h-11 border-b-2 text-sm font-semibold tracking-wide transition-colors ${activeMode === m ? 'border-onyx-300 text-ink' : 'border-transparent text-ink/55 hover:text-ink'}`}>
+                  {m === 'signin' ? 'Sign in' : 'Create account'}
+                </button>
+              ))}
+            </div>
+          )}
+
+          <h2 id={`${uid}-title`} className="font-display text-2xl text-ink">{heading}</h2>
+          <p className="mb-5 mt-1 text-sm text-ink/70">{subheading}</p>
+
           {error && (
-            <div role="alert" className="mb-4 text-sm text-red-700 bg-red-50 border border-red-200 rounded-lg px-4 py-3">{error}</div>
+            <div role="alert" className="mb-4 rounded-md border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-800">{error}</div>
           )}
           {info && (
-            <div role="status" className="mb-4 flex gap-2 text-sm text-green-800 bg-green-50 border border-green-200 rounded-lg px-4 py-3">
-              <CheckCircle2 className="h-4 w-4 mt-0.5 shrink-0" /> <span>{info}</span>
+            <div role="status" className="mb-4 flex gap-2 rounded-md border border-green-300 bg-green-50 px-4 py-3 text-sm text-green-900">
+              <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" /> <span>{info}</span>
             </div>
           )}
 
           <form onSubmit={handleSubmit} className="space-y-4" noValidate={false}>
             {activeMode !== 'recovery' && (
               <div>
-                <label htmlFor={`${uid}-email`} className="block text-xs font-semibold text-onyx-300 mb-1.5 uppercase tracking-wider">Email Address</label>
+                <label htmlFor={`${uid}-email`} className={labelClass}>Email address</label>
                 <div className="relative">
-                  <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-onyx-100" aria-hidden />
-                  <input
-                    id={`${uid}-email`}
-                    ref={firstField}
-                    type="email"
-                    required
-                    autoComplete="email"
-                    inputMode="email"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder="you@example.com"
-                    className={inputClass}
-                  />
+                  <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-ink/55" aria-hidden />
+                  <input id={`${uid}-email`} ref={firstField} type="email" required autoComplete="email" inputMode="email"
+                    value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" className={inputClass} />
                 </div>
               </div>
             )}
 
             {activeMode !== 'forgot' && (
               <div>
-                <label htmlFor={`${uid}-password`} className="block text-xs font-semibold text-onyx-300 mb-1.5 uppercase tracking-wider">
-                  {activeMode === 'recovery' ? 'New Password' : 'Password'}
-                </label>
+                <div className="mb-1.5 flex items-center justify-between">
+                  <label htmlFor={`${uid}-password`} className="block text-[13px] font-medium text-ink">
+                    {activeMode === 'recovery' ? 'New password' : 'Password'}
+                  </label>
+                  {activeMode === 'signin' && (
+                    <button type="button" onClick={() => switchMode('forgot')} className="min-h-8 text-[13px] font-medium text-ink underline underline-offset-2 hover:text-gold-600">
+                      Forgot password?
+                    </button>
+                  )}
+                </div>
                 <div className="relative">
-                  <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-onyx-100" aria-hidden />
-                  <input
-                    id={`${uid}-password`}
-                    ref={activeMode === 'recovery' ? firstField : undefined}
-                    type={showPassword ? 'text' : 'password'}
-                    required
-                    minLength={activeMode === 'signin' ? undefined : MIN_PASSWORD}
+                  <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-ink/55" aria-hidden />
+                  <input id={`${uid}-password`} ref={activeMode === 'recovery' ? firstField : undefined}
+                    type={showPassword ? 'text' : 'password'} required minLength={activeMode === 'signin' ? undefined : MIN_PASSWORD}
                     autoComplete={activeMode === 'signin' ? 'current-password' : 'new-password'}
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    placeholder={activeMode === 'signin' ? 'Your password' : `At least ${MIN_PASSWORD} characters`}
-                    className={`${inputClass} pr-11`}
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword((v) => !v)}
-                    aria-label={showPassword ? 'Hide password' : 'Show password'}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-onyx-100 hover:text-onyx-300"
-                  >
-                    {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                    value={password} onChange={(e) => setPassword(e.target.value)}
+                    placeholder={activeMode === 'signin' ? 'Your password' : `At least ${MIN_PASSWORD} characters`} className={`${inputClass} pr-12`} />
+                  <button type="button" onClick={() => setShowPassword((v) => !v)} aria-label={showPassword ? 'Hide password' : 'Show password'}
+                    className="absolute right-1 top-1/2 grid h-10 w-10 -translate-y-1/2 place-items-center text-ink/65 hover:text-ink">
+                    {showPassword ? <EyeOff className="h-[18px] w-[18px]" /> : <Eye className="h-[18px] w-[18px]" />}
                   </button>
                 </div>
-                {activeMode === 'signin' && (
-                  <button type="button" onClick={() => switchMode('forgot')} className="mt-2 text-xs font-medium text-onyx-300 hover:text-gold-500 transition-colors">
-                    Forgot your password?
-                  </button>
-                )}
+                {activeMode !== 'signin' && <p className="mt-1.5 text-xs text-ink/65">Use at least {MIN_PASSWORD} characters.</p>}
               </div>
             )}
 
             {activeMode === 'signup' && (
-              <label className="flex cursor-pointer items-start gap-3 text-xs leading-5 text-onyx-300">
+              <label className="flex cursor-pointer items-start gap-3 text-[13px] leading-5 text-ink">
                 <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} className="mt-0.5 h-5 w-5 flex-shrink-0 accent-[#16130F]" />
                 <span>I agree to the <a href={POLICY_LINKS.terms.href} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">Terms &amp; Conditions</a> and the <a href={POLICY_LINKS.privacy.href} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">Privacy Policy</a>.</span>
               </label>
             )}
 
-            <button
-              type="submit"
-              disabled={loading}
-              className="w-full min-h-12 flex items-center justify-center gap-2 py-3.5 gold-gradient text-cream-100 font-medium rounded-xl shadow-gold hover:scale-[1.01] transition-transform disabled:opacity-60 disabled:cursor-not-allowed"
-            >
-              {loading ? <JewelLoader size={22} /> : (
-                activeMode === 'signin' ? 'Sign In'
-                : activeMode === 'signup' ? 'Create Account'
-                : activeMode === 'forgot' ? 'Send Reset Link'
-                : 'Save New Password'
+            {activeMode !== 'recovery' && !captchaDown && (
+              <TurnstileBox resetKey={resetKey} onToken={setToken} onUnavailable={() => setCaptchaDown(true)} />
+            )}
+
+            <button type="submit" disabled={loading}
+              className="flex min-h-12 w-full items-center justify-center gap-2 rounded-md bg-onyx-300 px-4 text-sm font-semibold tracking-[0.1em] text-gold-100 transition-colors hover:bg-onyx-200 disabled:cursor-not-allowed disabled:opacity-70">
+              {loading ? <JewelLoader size={22} label="Please wait" /> : (
+                activeMode === 'signin' ? 'SIGN IN'
+                : activeMode === 'signup' ? 'CREATE ACCOUNT'
+                : activeMode === 'forgot' ? 'SEND RESET LINK'
+                : 'SAVE NEW PASSWORD'
               )}
             </button>
           </form>
 
-          {!recovering && (
-            <div className="mt-5 text-center border-t border-gold-200/20 pt-4">
-              {activeMode === 'forgot' ? (
-                <button onClick={() => switchMode('signin')} className="text-sm font-medium text-onyx-300 hover:text-gold-500 transition-colors">
-                  Back to sign in
-                </button>
-              ) : (
-                <button onClick={() => switchMode(activeMode === 'signin' ? 'signup' : 'signin')} className="text-sm font-medium text-onyx-300 hover:text-gold-500 transition-colors">
-                  {activeMode === 'signin' ? "Don't have an account? Create one" : 'Already registered? Sign in'}
-                </button>
-              )}
+          {activeMode === 'forgot' && !recovering && (
+            <div className="mt-5 text-center">
+              <button onClick={() => switchMode('signin')} className="min-h-10 text-sm font-medium text-ink underline underline-offset-2 hover:text-gold-600">Back to sign in</button>
             </div>
           )}
+
+          <p className="mt-6 flex items-center justify-center gap-2 text-xs text-ink/65">
+            <ShieldCheck className="h-4 w-4" aria-hidden /> Secure sign-in. Your details stay private.
+          </p>
         </div>
       </div>
     </div>

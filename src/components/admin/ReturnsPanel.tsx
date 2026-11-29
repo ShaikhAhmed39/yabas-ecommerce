@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { AlertCircle, AlertTriangle, CheckCircle2, ChevronLeft, ChevronRight, ClipboardList, ExternalLink, ImageIcon, Loader2, RefreshCw } from 'lucide-react';
+import { JewelLoader } from '@/components/JewelLoader';
+import { AlertCircle, AlertTriangle, CheckCircle2, ChevronLeft, ChevronRight, ClipboardList, ExternalLink, ImageIcon, RefreshCw } from 'lucide-react';
 import { callFunction, errorMessage } from '@/lib/api';
 import { formatDate, label, money, paise } from '@/lib/orders';
 import { ActionDialog, type DialogConfig } from '@/components/admin/ActionDialog';
@@ -186,7 +187,7 @@ export function ReturnsPanel() {
           <p className="mt-1 text-xs text-onyx-100">Approve, book the pickup, inspect and refund. Customers follow every step.</p>
         </div>
         <button type="button" onClick={() => void load()} disabled={loading} className={btnGhost + ' !rounded-xl !px-4 !py-2 text-sm'}>
-          <RefreshCw size={14} className={loading ? 'animate-spin' : ''} /> Refresh
+          {loading ? <JewelLoader size={18} /> : <RefreshCw size={14} />} Refresh
         </button>
       </div>
 
@@ -204,7 +205,7 @@ export function ReturnsPanel() {
       {notice && <div role="status" className="flex items-start gap-2 rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-700"><CheckCircle2 size={16} className="mt-0.5 shrink-0" /><span>{notice}</span></div>}
 
       {loading && !data ? (
-        <div className="flex items-center justify-center rounded-2xl bg-cream-50 py-16 shadow-soft"><Loader2 className="h-7 w-7 animate-spin text-gold-500" /><span className="ml-3 text-sm text-onyx-200">Loading returns…</span></div>
+        <div className="flex items-center justify-center rounded-2xl bg-cream-50 py-16 shadow-soft"><JewelLoader size={28} className="text-gold-500" /><span className="ml-3 text-sm text-onyx-200">Loading returns…</span></div>
       ) : data && data.requests.length === 0 ? (
         <div className="rounded-2xl border border-gold-200/20 bg-cream-50 py-16 text-center shadow-soft">
           <ClipboardList className="mx-auto mb-3 h-10 w-10 text-onyx-100/40" />
@@ -267,7 +268,7 @@ export function ReturnsPanel() {
                   {r.photo_count > 0 && (
                     <div>
                       <button type="button" onClick={() => void showPhotos(r)} className={btnGhost}>
-                        {ph === 'loading' ? <Loader2 size={12} className="animate-spin" /> : <ImageIcon size={12} />} {ph && ph !== 'error' && ph !== 'loading' ? 'Hide photos' : `View photos (${r.photo_count})`}
+                        {ph === 'loading' ? <JewelLoader size={18} /> : <ImageIcon size={12} />} {ph && ph !== 'error' && ph !== 'loading' ? 'Hide photos' : `View photos (${r.photo_count})`}
                       </button>
                       {ph === 'error' && <p role="alert" className="mt-2 text-xs text-red-700">Could not load photos.</p>}
                       {Array.isArray(ph) && (

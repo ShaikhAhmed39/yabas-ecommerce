@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { AlertTriangle, Loader2, RefreshCw } from 'lucide-react';
+import { JewelLoader } from '@/components/JewelLoader';
+import { AlertTriangle, RefreshCw } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { errorMessage } from '@/lib/api';
 import { formatDate, label, money } from '@/lib/orders';
@@ -29,7 +30,7 @@ export function DashboardPanel({ go }: { go: (section: string) => void }) {
   };
   useEffect(() => { void load(); }, []);
 
-  if (busy && !data) return <p className="flex items-center justify-center gap-2 py-16 text-ink/60"><Loader2 className="h-5 w-5 animate-spin" />Loading…</p>;
+  if (busy && !data) return <p className="flex items-center justify-center gap-2 py-16 text-ink/60"><JewelLoader size={20} />Loading…</p>;
   if (err || !data) return <Notice kind="error">{err ?? 'No data.'}</Notice>;
 
   const now = Date.now();
@@ -46,7 +47,7 @@ export function DashboardPanel({ go }: { go: (section: string) => void }) {
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-sm text-ink/65">Courier mode: <strong className={data.mode === 'live' ? 'text-emerald-700' : 'text-amber-700'}>{data.mode === 'live' ? 'LIVE (Shiprocket)' : 'TEST (no real bookings)'}</strong></p>
-        <button onClick={() => void load()} className={btnGhost}><RefreshCw className={`h-4 w-4 ${busy ? 'animate-spin' : ''}`} />Refresh</button>
+        <button onClick={() => void load()} className={btnGhost}>{busy ? <JewelLoader size={18} /> : <RefreshCw className="h-4 w-4" />}Refresh</button>
       </div>
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <button className="h-full text-left [&>div]:h-full" aria-pressed={range === 'today'} onClick={() => setRange(range === 'today' ? null : 'today')}><Stat label="Sales today" value={formatINR(sum(today))} sub={`${today.length} paid order${today.length === 1 ? '' : 's'} · tap for details`} tone="good" /></button>
