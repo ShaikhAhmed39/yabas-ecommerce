@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { BellRing, Loader2 } from 'lucide-react';
+import { JewelLoader } from '@/components/JewelLoader';
+import { BellRing } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { errorMessage } from '@/lib/api';
 
@@ -28,7 +29,7 @@ export function NotifyMe({ productId, title }: { productId: string; title: strin
             <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" aria-label="Your email" placeholder="you@example.com"
               className="h-11 min-w-0 flex-1 rounded-md border border-gold-500/50 bg-white px-3 text-[15px] focus:border-gold-500 focus:outline-none" />
             <button type="submit" disabled={state === 'busy'} className="inline-flex min-h-11 items-center gap-2 rounded bg-onyx-300 px-5 font-display text-xs tracking-[0.1em] text-gold-200 disabled:opacity-60">
-              {state === 'busy' && <Loader2 className="h-4 w-4 animate-spin" />}NOTIFY ME
+              {state === 'busy' && <JewelLoader size={18} />}NOTIFY ME
             </button>
           </div>
           {error && <p className="mt-2 text-sm text-maroon-500" role="alert">{error}</p>}

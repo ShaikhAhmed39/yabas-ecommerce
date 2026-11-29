@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { JewelLoader } from '@/components/JewelLoader';
 import { TrendingUp, ChevronDown, X } from 'lucide-react';
 import { useGoldPrice } from '@/hooks/useGoldPrice';
 import { formatINR } from '@/utils/format';
@@ -75,7 +76,7 @@ export function GoldTicker() {
               {loading ? (
                 <div className="flex items-center justify-center py-12">
                   <div className="flex flex-col items-center gap-3">
-                    <div className="w-10 h-10 rounded-full border-2 border-gold-200 border-t-gold-400 animate-spin" />
+                    <JewelLoader size={44} className="text-gold-500" label="Loading" />
                     <p className="text-sm text-onyx-300">Fetching gold rate...</p>
                   </div>
                 </div>
