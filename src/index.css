@@ -99,3 +99,12 @@ button.font-display, a.font-display, label.font-display, summary.font-display, s
   -webkit-user-select: none;
   -webkit-touch-callout: none;
 }
+
+/* JewelLoader (src/components/JewelLoader.tsx) */
+.jl-band{stroke-dasharray:70 30;transform-origin:24px 32px;animation:jl-spin 1.3s linear infinite}
+.jl-gem{transform-origin:24px 11px;animation:jl-gem 1.3s ease-in-out infinite}
+.jl-spark{transform-origin:38px 9px;animation:jl-spark 1.3s ease-in-out infinite}
+@keyframes jl-spin{to{transform:rotate(360deg)}}
+@keyframes jl-gem{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
+@keyframes jl-spark{0%,100%{opacity:0;transform:scale(.4)}50%{opacity:1;transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){.jl-band,.jl-gem,.jl-spark{animation:none}.jl-spark{opacity:1}}

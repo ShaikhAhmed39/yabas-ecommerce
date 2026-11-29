@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { JewelLoader } from '@/components/JewelLoader';
 import { AlertTriangle, ArrowLeft, CheckCircle2, Info, Package, RefreshCw, ShoppingBag, XCircle } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { callFunction, errorMessage } from '@/lib/api';
@@ -239,7 +240,7 @@ export function MyOrders({ onBack, onRequestReturn }: MyOrdersProps) {
   if (authLoading || loading) {
     return (
       <main className="min-h-screen bg-cream-100 px-4 py-20 text-center" aria-busy="true">
-        <RefreshCw className="mx-auto mb-4 animate-spin text-gold-600" size={28} />
+        <JewelLoader size={48} className="mx-auto mb-4 text-gold-600" label="Loading" />
         <p className="text-stone-600">Loading your orders…</p>
       </main>
     );

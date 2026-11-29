@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { JewelLoader } from '@/components/JewelLoader';
 import { imgVariant } from '@/utils/images';
-import { ArrowLeft, Check, ChevronDown, CheckCircle2, Gift, Loader2, Lock, ShieldCheck, Tag, Truck, X } from 'lucide-react';
+import { ArrowLeft, Check, ChevronDown, CheckCircle2, Gift, Lock, ShieldCheck, Tag, Truck, X } from 'lucide-react';
 import { useCart } from '@/context/CartContext';
 import { useAuth } from '@/context/AuthContext';
 import { useStoreConfig } from '@/lib/storeConfig';
@@ -296,7 +297,7 @@ export function CheckoutPage({ onSignIn }: { onSignIn: () => void }) {
     );
   }
 
-  if (authLoading) return <div className="grid min-h-screen place-items-center bg-cream-100 text-ink/60"><Loader2 className="h-6 w-6 animate-spin" /></div>;
+  if (authLoading) return <div className="grid min-h-screen place-items-center bg-cream-100 text-ink/60"><JewelLoader size={44} className="text-gold-600" label="Loading" /></div>;
 
   // Browsing, wishlist and bag are open to everyone; paying needs an account.
   if (!user && !done) {
@@ -449,7 +450,7 @@ export function CheckoutPage({ onSignIn }: { onSignIn: () => void }) {
             {step > 0 ? <button onClick={() => setStep((s) => s - 1)} className="min-h-12 rounded border-2 border-onyx-300 px-8 font-display text-xs tracking-[0.12em] text-onyx-300">BACK</button> : <span />}
             {step < 2
               ? <button onClick={next} className="min-h-12 rounded bg-onyx-300 px-10 font-display text-sm tracking-[0.12em] text-gold-200 hover:bg-onyx-200">CONTINUE</button>
-              : <button onClick={() => void pay()} disabled={paying} className="inline-flex min-h-12 items-center gap-2 rounded bg-onyx-300 px-10 font-display text-sm tracking-[0.12em] text-gold-100 hover:bg-onyx-200 disabled:opacity-60">{paying ? <Loader2 className="h-4 w-4 animate-spin" /> : <Lock className="h-4 w-4" />}PAY {formatINR(total)}</button>}
+              : <button onClick={() => void pay()} disabled={paying} className="inline-flex min-h-12 items-center gap-2 rounded bg-onyx-300 px-10 font-display text-sm tracking-[0.12em] text-gold-100 hover:bg-onyx-200 disabled:opacity-60">{paying ? <JewelLoader size={22} label="Processing payment" /> : <Lock className="h-4 w-4" />}PAY {formatINR(total)}</button>}
           </div>
         </div>
 
@@ -461,7 +462,7 @@ export function CheckoutPage({ onSignIn }: { onSignIn: () => void }) {
           {step > 0 && <button onClick={() => setStep((s) => s - 1)} className="min-h-12 rounded border-2 border-onyx-300 px-5 font-display text-xs tracking-[0.1em] text-onyx-300" aria-label="Back">BACK</button>}
           {step < 2
             ? <button onClick={next} className="min-h-12 flex-1 rounded bg-onyx-300 font-display text-sm tracking-[0.12em] text-gold-200">CONTINUE</button>
-            : <button onClick={() => void pay()} disabled={paying} className="inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded bg-onyx-300 font-display text-sm tracking-[0.1em] text-gold-100 disabled:opacity-60">{paying ? <Loader2 className="h-4 w-4 animate-spin" /> : <Lock className="h-4 w-4" />}PAY {formatINR(total)}</button>}
+            : <button onClick={() => void pay()} disabled={paying} className="inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded bg-onyx-300 font-display text-sm tracking-[0.1em] text-gold-100 disabled:opacity-60">{paying ? <JewelLoader size={22} label="Processing payment" /> : <Lock className="h-4 w-4" />}PAY {formatINR(total)}</button>}
         </div>
       </div>
     </div>

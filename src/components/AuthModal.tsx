@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react';
-import { X, Mail, Lock, Loader2, Sparkles, Eye, EyeOff, CheckCircle2 } from 'lucide-react';
+import { JewelLoader } from '@/components/JewelLoader';
+import { X, Mail, Lock, Sparkles, Eye, EyeOff, CheckCircle2 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { POLICY_LINKS } from '@/lib/policies';
 
@@ -235,7 +236,7 @@ export function AuthModal({ open, onClose, title }: AuthModalProps) {
               disabled={loading}
               className="w-full min-h-12 flex items-center justify-center gap-2 py-3.5 gold-gradient text-cream-100 font-medium rounded-xl shadow-gold hover:scale-[1.01] transition-transform disabled:opacity-60 disabled:cursor-not-allowed"
             >
-              {loading ? <Loader2 className="h-4 w-4 animate-spin" aria-label="Please wait" /> : (
+              {loading ? <JewelLoader size={22} /> : (
                 activeMode === 'signin' ? 'Sign In'
                 : activeMode === 'signup' ? 'Create Account'
                 : activeMode === 'forgot' ? 'Send Reset Link'
