@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { JewelLoader } from '@/components/JewelLoader';
 import {
   ImagePlus,
   Video,
@@ -8,7 +9,6 @@ import {
   RotateCcw,
   AlertCircle,
   CheckCircle2,
-  Loader2,
 } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 
@@ -752,7 +752,7 @@ export function HeroMediaManager() {
             className="flex items-center justify-center gap-2 rounded-xl bg-onyx-300 px-5 py-3 text-sm font-semibold text-cream-100 disabled:opacity-50"
           >
             {uploading ? (
-              <Loader2 className="h-4 w-4 animate-spin" />
+              <JewelLoader size={18} />
             ) : (
               <Upload className="h-4 w-4" />
             )}
@@ -801,7 +801,7 @@ export function HeroMediaManager() {
             className="flex items-center justify-center gap-2 rounded-xl bg-onyx-300 px-5 py-3 text-sm font-semibold text-cream-100 disabled:opacity-50"
           >
             {uploading ? (
-              <Loader2 className="h-4 w-4 animate-spin" />
+              <JewelLoader size={18} />
             ) : (
               <Upload className="h-4 w-4" />
             )}
@@ -823,7 +823,7 @@ export function HeroMediaManager() {
           onClick={() => void saveSettings("save")}
           className="flex items-center justify-center gap-2 rounded-xl border border-gold-300 px-5 py-3 text-sm font-semibold text-onyx-300 disabled:opacity-50"
         >
-          {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : null}Save
+          {saving ? <JewelLoader size={18} /> : null}Save
           draft to Supabase
         </button>
         <button
@@ -839,7 +839,7 @@ export function HeroMediaManager() {
           }}
           className="flex items-center justify-center gap-2 rounded-xl bg-onyx-300 px-5 py-3 text-sm font-semibold text-cream-100 disabled:opacity-50"
         >
-          {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : null}Publish
+          {saving ? <JewelLoader size={18} /> : null}Publish
           hero media
         </button>
         <button

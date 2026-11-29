@@ -275,7 +275,7 @@ export function MyOrders({ onBack, onRequestReturn }: MyOrdersProps) {
             disabled={refreshing}
             className="inline-flex items-center gap-2 rounded-lg border border-cream-400 bg-white px-4 py-2 text-sm hover:bg-cream-50 disabled:opacity-50"
           >
-            <RefreshCw size={16} className={refreshing ? 'animate-spin' : ''} /> Refresh
+            {refreshing ? <JewelLoader size={18} /> : <RefreshCw size={16} />} Refresh
           </button>
         </div>
 

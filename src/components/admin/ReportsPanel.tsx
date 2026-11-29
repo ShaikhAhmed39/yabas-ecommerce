@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Download, ExternalLink, FileText, Loader2 } from 'lucide-react';
+import { JewelLoader } from '@/components/JewelLoader';
+import { Download, ExternalLink, FileText } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { errorMessage } from '@/lib/api';
 import { label as lbl } from '@/lib/orders';
@@ -158,7 +159,7 @@ export function ReportsPanel() {
         </fieldset>
         {err && <div className="mt-4"><Notice kind="error">{err}</Notice></div>}
         <div className="mt-5 flex flex-wrap gap-3">
-          <button onClick={() => void generate()} disabled={Boolean(busy)} className={btnPrimary}>{busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <FileText className="h-4 w-4" />}{busy ?? 'Create PDF'}</button>
+          <button onClick={() => void generate()} disabled={Boolean(busy)} className={btnPrimary}>{busy ? <JewelLoader size={18} /> : <FileText className="h-4 w-4" />}{busy ?? 'Create PDF'}</button>
           {done && <><a href={done.url} download={done.name} className={btnGhost}><Download className="h-4 w-4" />Download again</a><a href={done.url} target="_blank" rel="noopener noreferrer" className={btnGhost}><ExternalLink className="h-4 w-4" />Open</a></>}
         </div>
       </Card>

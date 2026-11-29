@@ -1,6 +1,7 @@
 import { StockAlertsCard } from '@/components/admin/StockAlertsCard';
+import { JewelLoader } from '@/components/JewelLoader';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { ArrowDown, ArrowUp, ImagePlus, Loader2, Pencil, Plus, Search, Star, Trash2, X } from 'lucide-react';
+import { ArrowDown, ArrowUp, ImagePlus, Pencil, Plus, Search, Star, Trash2, X } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { useCatalogOptions } from '@/lib/catalogOptions';
 import { errorMessage } from '@/lib/api';
@@ -164,7 +165,7 @@ export function ProductsAdmin() {
             {form.photos.length < MAX_PHOTOS && (
               <li><label className="grid aspect-square cursor-pointer place-items-center rounded-lg border-2 border-dashed border-gold-500/60 bg-cream-50 text-center text-xs text-onyx-300 hover:bg-cream-100">
                 <input type="file" accept="image/jpeg,image/png,image/webp" multiple className="sr-only" onChange={(e) => { void upload(e.target.files); e.target.value = ''; }} />
-                <span>{uploading > 0 ? <Loader2 className="mx-auto h-6 w-6 animate-spin" /> : <ImagePlus className="mx-auto h-6 w-6" />}<span className="mt-1 block">{uploading > 0 ? `Uploading ${uploading}…` : 'Add photos'}</span></span>
+                <span>{uploading > 0 ? <JewelLoader size={24} className="mx-auto" /> : <ImagePlus className="mx-auto h-6 w-6" />}<span className="mt-1 block">{uploading > 0 ? `Uploading ${uploading}…` : 'Add photos'}</span></span>
               </label></li>
             )}
           </ul>
@@ -216,7 +217,7 @@ export function ProductsAdmin() {
         </Card>
 
         <div className="sticky bottom-16 z-10 flex gap-3 rounded-xl border border-cream-400 bg-white/95 p-3 shadow-medium backdrop-blur lg:bottom-4">
-          <button disabled={saving || uploading > 0} className={`${btnPrimary} flex-1`}>{saving ? <Loader2 className="h-4 w-4 animate-spin" /> : null}Save product</button>
+          <button disabled={saving || uploading > 0} className={`${btnPrimary} flex-1`}>{saving ? <JewelLoader size={18} /> : null}Save product</button>
         </div>
       </form>
     );

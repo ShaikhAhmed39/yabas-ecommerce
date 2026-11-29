@@ -23,9 +23,9 @@ interface AuthContextValue {
   ensureSession: () => Promise<{ userId: string | null; error: string | null }>;
   /** true after the user opened a password-reset e-mail link */
   recovering: boolean;
-  signIn: (email: string, password: string) => Promise<AuthResult>;
-  signUp: (email: string, password: string) => Promise<SignUpResult>;
-  sendPasswordReset: (email: string) => Promise<AuthResult>;
+  signIn: (email: string, password: string, captchaToken?: string) => Promise<AuthResult>;
+  signUp: (email: string, password: string, captchaToken?: string) => Promise<SignUpResult>;
+  sendPasswordReset: (email: string, captchaToken?: string) => Promise<AuthResult>;
   updatePassword: (password: string) => Promise<AuthResult>;
   signOut: () => Promise<void>;
 }
@@ -81,8 +81,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => { cancelled = true; };
   }, [userId]);
 
-  const signIn = async (email: string, password: string): Promise<AuthResult> => {
-    const captchaToken = await getTurnstileToken();
+  const signIn = async (email: string, password: string, token?: string): Promise<AuthResult> => {
+    const captchaToken = token ?? await getTurnstileToken();
     const { error } = await supabase.auth.signInWithPassword({ email: email.trim().toLowerCase(), password, options: { captchaToken } });
     return { error: captchaFriendly(error?.message) };
   };
@@ -97,7 +97,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return { userId: data.user.id, error: null };
   };
 
-  const signUp = async (email: string, password: string): Promise<SignUpResult> => {
+  const signUp = async (email: string, password: string, token?: string): Promise<SignUpResult> => {
     // A guest who creates an account keeps their orders: the same user id gets an e-mail and password.
     if (user?.is_anonymous) {
       const { data, error } = await supabase.auth.updateUser({ email: email.trim().toLowerCase(), password });
@@ -107,7 +107,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const { data, error } = await supabase.auth.signUp({
       email: email.trim().toLowerCase(),
       password,
-      options: { emailRedirectTo: window.location.origin, captchaToken: await getTurnstileToken() },
+      options: { emailRedirectTo: window.location.origin, captchaToken: token ?? await getTurnstileToken() },
     });
     if (error) return { error: captchaFriendly(error.message) };
     // Supabase hides "already registered" by returning a user with no identities.
@@ -117,10 +117,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return { error: null, needsConfirmation: !data.session };
   };
 
-  const sendPasswordReset = async (email: string): Promise<AuthResult> => {
+  const sendPasswordReset = async (email: string, token?: string): Promise<AuthResult> => {
     const { error } = await supabase.auth.resetPasswordForEmail(email.trim().toLowerCase(), {
       redirectTo: window.location.origin,
-      captchaToken: await getTurnstileToken(),
+      captchaToken: token ?? await getTurnstileToken(),
     });
     return { error: captchaFriendly(error?.message) };
   };
