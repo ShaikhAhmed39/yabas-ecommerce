@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
+import { captchaFriendly, getTurnstileToken } from '@/lib/turnstile';
 import type { Session, User } from '@supabase/supabase-js';
 import { supabase } from '@/lib/supabase';
 
@@ -81,14 +82,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [userId]);
 
   const signIn = async (email: string, password: string): Promise<AuthResult> => {
-    const { error } = await supabase.auth.signInWithPassword({ email: email.trim().toLowerCase(), password });
-    return { error: error?.message ?? null };
+    const captchaToken = await getTurnstileToken();
+    const { error } = await supabase.auth.signInWithPassword({ email: email.trim().toLowerCase(), password, options: { captchaToken } });
+    return { error: captchaFriendly(error?.message) };
   };
 
   const ensureSession = async () => {
     const existing = (await supabase.auth.getSession()).data.session;
     if (existing?.user) return { userId: existing.user.id, error: null };
-    const { data, error } = await supabase.auth.signInAnonymously();
+    const { data, error } = await supabase.auth.signInAnonymously({ options: { captchaToken: await getTurnstileToken() } });
     if (error || !data.user) {
       return { userId: null, error: 'Guest checkout is not available right now. Please sign in or create an account to continue.' };
     }
@@ -105,9 +107,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const { data, error } = await supabase.auth.signUp({
       email: email.trim().toLowerCase(),
       password,
-      options: { emailRedirectTo: window.location.origin },
+      options: { emailRedirectTo: window.location.origin, captchaToken: await getTurnstileToken() },
     });
-    if (error) return { error: error.message };
+    if (error) return { error: captchaFriendly(error.message) };
     // Supabase hides "already registered" by returning a user with no identities.
     if (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
       return { error: 'User already registered' };
@@ -118,8 +120,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const sendPasswordReset = async (email: string): Promise<AuthResult> => {
     const { error } = await supabase.auth.resetPasswordForEmail(email.trim().toLowerCase(), {
       redirectTo: window.location.origin,
+      captchaToken: await getTurnstileToken(),
     });
-    return { error: error?.message ?? null };
+    return { error: captchaFriendly(error?.message) };
   };
 
   const updatePassword = async (password: string): Promise<AuthResult> => {
