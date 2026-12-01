@@ -37,6 +37,12 @@ export function HomePage() {
   const occasions = useMemo(() => [...new Set(products.map((p) => p.occasion_wear).filter(Boolean))].slice(0, 8), [products]);
   const ready = products.filter((p) => p.stock > 0).slice(0, 8);
   const freeOver = num('free_shipping_threshold');
+  const customStrip = (config.strip_items ?? '').split('\n').map((l) => l.trim()).filter(Boolean);
+  const stripItems = customStrip.length > 0 ? customStrip : [
+    freeOver > 0 ? `Free delivery over ${formatINR(freeOver)}` : 'Delivered across India',
+    '7-day returns',
+    'Secure payments',
+  ];
   const wa = whatsappLink("Hello Yaba's, I would like help choosing a piece.") ?? `https://wa.me/91${SHOP_DEFAULTS.whatsapp_number}`;
 
   const quick = [
@@ -48,13 +54,7 @@ export function HomePage() {
 
   return (
     <>
-      <div className="border-b border-cream-400 bg-cream-200 text-ink">
-        <div className="mx-auto flex max-w-7xl justify-around gap-2 px-2 py-2 text-[10px] font-medium uppercase tracking-[0.14em] sm:text-xs">
-          <span>{freeOver > 0 ? `FREE DELIVERY OVER ${formatINR(freeOver)}` : 'DELIVERED ACROSS INDIA'}</span>
-          <span>7-DAY RETURNS</span>
-          <span>SECURE PAYMENTS</span>
-        </div>
-      </div>
+      <AnnouncementStrip items={stripItems} scroll={config.strip_scroll !== 'false'} />
       <Hero />
 
       <Section className="py-6">
@@ -184,5 +184,31 @@ export function HomePage() {
         </div>
       </Section>
     </>
+  );
+}
+
+/** The running line under the header. Admin sets the messages and can switch the movement off (Admin > Store settings). */
+function AnnouncementStrip({ items, scroll }: { items: string[]; scroll: boolean }) {
+  const row = (hidden: boolean, k: string) => (
+    <ul key={k} aria-hidden={hidden || undefined} className="flex shrink-0 items-center">
+      {items.map((t, i) => (
+        <li key={i} className="flex items-center whitespace-nowrap">
+          <span className="px-6">{t}</span><span className="text-gold-500" aria-hidden>◆</span>
+        </li>
+      ))}
+    </ul>
+  );
+  const cls = 'border-b border-cream-400 bg-cream-200 py-2 text-[10.5px] font-medium uppercase tracking-[0.16em] text-ink sm:text-xs';
+  if (!scroll) {
+    return <div className={`${cls} flex flex-wrap justify-center gap-x-2 px-2`} role="region" aria-label="Store announcements">{items.map((t, i) => <span key={i} className="px-3">{t}</span>)}</div>;
+  }
+  // enough copies that the track is always wider than the screen, then slide by exactly one copy
+  const copies = Math.max(2, Math.ceil(8 / items.length) * 2);
+  return (
+    <div className={`${cls} marquee overflow-hidden`} role="region" aria-label="Store announcements">
+      <div className="marquee-track flex w-max">
+        {Array.from({ length: copies }, (_, n) => row(n > 0, String(n)))}
+      </div>
+    </div>
   );
 }
