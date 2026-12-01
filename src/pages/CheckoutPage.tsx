@@ -110,10 +110,10 @@ export function CheckoutPage({ onSignIn }: { onSignIn: () => void }) {
     return () => { cancelled = true; clearTimeout(t); };
   }, [form.pincode]);
 
-  // a coupon was priced against an older bag total: ask the customer to re-apply
+  // a coupon was priced against an older cart total: ask the customer to re-apply
   const couponFor = useRef(totalPrice);
   useEffect(() => {
-    if (coupon && couponFor.current !== totalPrice) { setCoupon(null); setCouponMsg('Your bag changed, so please apply the coupon again.'); }
+    if (coupon && couponFor.current !== totalPrice) { setCoupon(null); setCouponMsg('Your cart changed, so please apply the coupon again.'); }
     couponFor.current = totalPrice;
   }, [totalPrice]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -179,7 +179,7 @@ export function CheckoutPage({ onSignIn }: { onSignIn: () => void }) {
     setError(null); setNotice(null);
     if (!agree) { setError('Please tick the box to accept the Terms & Conditions and policies.'); document.getElementById('consent-box')?.scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
     if (!validateStep0()) { setStep(0); return; }
-    if (items.length === 0) { setError('Your bag is empty.'); return; }
+    if (items.length === 0) { setError('Your cart is empty.'); return; }
     setPaying(true);
     try {
       if (!user) throw new Error('Please sign in to place your order.');
@@ -299,16 +299,16 @@ export function CheckoutPage({ onSignIn }: { onSignIn: () => void }) {
 
   if (authLoading) return <div className="grid min-h-screen place-items-center bg-cream-100 text-ink/60"><JewelLoader size={44} className="text-gold-600" label="Loading" /></div>;
 
-  // Browsing, wishlist and bag are open to everyone; paying needs an account.
+  // Browsing, wishlist and cart are open to everyone; paying needs an account.
   if (!user && !done) {
     return (
       <div className="min-h-screen bg-cream-100 pb-10">{topBar}
         <main className="mx-auto max-w-lg px-4 py-10">
           <h1 className="text-center font-display text-3xl text-ink">Sign in to check out</h1>
-          <p className="mx-auto mt-3 max-w-sm text-center text-[15px] leading-7 text-ink/70">Your bag is saved. Sign in or create an account so we can keep your orders, tracking, returns and rewards in one place.</p>
+          <p className="mx-auto mt-3 max-w-sm text-center text-[15px] leading-7 text-ink/70">Your cart is saved. Sign in or create an account so we can keep your orders, tracking, returns and rewards in one place.</p>
           {items.length > 0 && (
             <div className="frame-gold mt-6 bg-white p-4">
-              <p className="mb-1 text-[11px] font-medium uppercase tracking-[0.18em] text-gold-600">Your bag · {items.reduce((n, i) => n + i.quantity, 0)} item(s)</p>
+              <p className="mb-1 text-[11px] font-medium uppercase tracking-[0.18em] text-gold-600">Your cart · {items.reduce((n, i) => n + i.quantity, 0)} item(s)</p>
               <ul className="divide-y divide-cream-400">{items.map((i) => <li key={i.product.id} className="flex justify-between gap-3 py-2 text-sm"><span className="line-clamp-1">{i.product.title} × {i.quantity}</span><span>{formatINR(i.product.selling_price * i.quantity)}</span></li>)}</ul>
               <p className="mt-2 flex justify-between border-t border-cream-400 pt-2 font-medium"><span>Subtotal</span><span>{formatINR(totalPrice)}</span></p>
             </div>
@@ -324,7 +324,7 @@ export function CheckoutPage({ onSignIn }: { onSignIn: () => void }) {
     return (
       <div className="min-h-screen bg-cream-100">{topBar}
         <main className="mx-auto max-w-md px-4 py-20 text-center">
-          <h1 className="font-display text-2xl text-onyx-300">Your bag is empty</h1>
+          <h1 className="font-display text-2xl text-onyx-300">Your cart is empty</h1>
           <p className="mt-2 text-ink/70">Add a piece you love and come back to check out.</p>
           <a href={shopHref()} className="mt-6 inline-flex min-h-12 items-center rounded bg-onyx-300 px-8 font-display text-sm tracking-[0.12em] text-gold-200">BROWSE THE COLLECTION</a>
         </main>

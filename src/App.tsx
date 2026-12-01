@@ -40,7 +40,7 @@ function Shell() {
   const [wantsCheckout, setWantsCheckout] = useState(false);
   const [selectedReturn, setSelectedReturn] = useState<SelectedReturn | null>(null);
 
-  // pages that must never appear in Google: bag, checkout, accounts, tracking, admin
+  // pages that must never appear in Google: cart, checkout, accounts, tracking, admin
   const PRIVATE_TITLES: Record<string, string> = { checkout: 'Checkout', track: 'Track your order', wishlist: 'Your wishlist', orders: 'Your orders', return: 'Return request', admin: 'Admin', notfound: 'Page not found' };
   useSeo(PRIVATE_TITLES[route.name] ? { title: PRIVATE_TITLES[route.name], noindex: true } : null);
 

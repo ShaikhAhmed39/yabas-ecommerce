@@ -1,5 +1,5 @@
 import { productHref } from '@/lib/router';
-import { Heart, ShoppingBag } from 'lucide-react';
+import { Heart, ShoppingCart } from 'lucide-react';
 import type { Product } from '@/types';
 import { useCart } from '@/context/CartContext';
 import { useWishlist } from '@/context/WishlistContext';
@@ -32,7 +32,7 @@ export function ProductCard({ product, index = 0 }: { product: Product; index?: 
           />
         </a>
         {hasDiscount && discount > 0 && !out && (
-          <span className="pointer-events-none absolute left-0 top-3 bg-white px-2.5 py-1 text-[10.5px] font-medium uppercase tracking-[0.14em] text-ink">{discount}% off</span>
+          <span className="badge-swing pointer-events-none absolute left-0 top-3 bg-white px-2 py-0.5 text-[9.5px] font-medium uppercase tracking-[0.12em] text-ink shadow-sm">{discount}% off</span>
         )}
         {out && (
           <span className="pointer-events-none absolute left-0 top-3 bg-onyx-300 px-2.5 py-1 text-[10.5px] font-medium uppercase tracking-[0.14em] text-white">Sold out</span>
@@ -42,9 +42,9 @@ export function ProductCard({ product, index = 0 }: { product: Product; index?: 
           onClick={() => wish.toggle(product.id)}
           aria-pressed={saved}
           aria-label={saved ? `Remove ${product.title} from wishlist` : `Save ${product.title} to wishlist`}
-          className="absolute right-2 top-2 grid h-11 w-11 place-items-center rounded-full bg-white/90 text-ink shadow-sm transition-transform active:scale-90"
+          className="absolute right-1 top-1 grid h-11 w-11 place-items-center text-ink transition-transform active:scale-90"
         >
-          <Heart className="h-[18px] w-[18px]" fill={saved ? 'currentColor' : 'none'} />
+          <span className="grid h-8 w-8 place-items-center rounded-full bg-white/90 shadow-sm"><Heart className="h-4 w-4" fill={saved ? 'currentColor' : 'none'} /></span>
         </button>
       </div>
 
@@ -64,8 +64,8 @@ export function ProductCard({ product, index = 0 }: { product: Product; index?: 
           onClick={() => { addToCart(product); setCartOpen(true); }}
           className="mt-2 inline-flex min-h-11 items-center justify-between border-b border-ink text-left text-[11px] font-medium uppercase tracking-[0.18em] text-ink transition-colors hover:text-gold-600 disabled:cursor-not-allowed disabled:border-ink/25 disabled:text-ink/40"
         >
-          {out ? 'Sold out' : 'Add to bag'}
-          <ShoppingBag className="h-4 w-4" aria-hidden />
+          {out ? 'Sold out' : 'Add to cart'}
+          <ShoppingCart className="h-4 w-4" aria-hidden />
         </button>
       </div>
     </article>

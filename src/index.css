@@ -108,3 +108,8 @@ button.font-display, a.font-display, label.font-display, summary.font-display, s
 @keyframes jl-gem{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
 @keyframes jl-spark{0%,100%{opacity:0;transform:scale(.4)}50%{opacity:1;transform:scale(1)}}
 @media (prefers-reduced-motion:reduce){.jl-band,.jl-gem,.jl-spark{animation:none}.jl-spark{opacity:1}}
+
+/* Discount tag on product cards: slides in, stays, slides out, repeats */
+.badge-swing{animation:badge-swing 5s ease-in-out infinite}
+@keyframes badge-swing{0%{transform:translateX(-110%);opacity:0}10%,70%{transform:translateX(0);opacity:1}82%,100%{transform:translateX(-110%);opacity:0}}
+@media (prefers-reduced-motion:reduce){.badge-swing{animation:none}}
