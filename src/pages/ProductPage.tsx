@@ -126,15 +126,15 @@ export function ProductPage({ id }: { id: string }) {
                   <span className="w-10 text-center font-medium" aria-live="polite">{qty}</span>
                   <button onClick={() => setQty((q) => Math.min(Math.max(1, maxQty), q + 1))} disabled={qty >= maxQty} className="grid h-11 w-11 place-items-center text-onyx-300 disabled:opacity-35" aria-label="Increase quantity"><Plus className="h-4 w-4" /></button>
                 </div>
-                {inBag > 0 && <span className="text-xs text-ink/60">{inBag} already in your bag</span>}
+                {inBag > 0 && <span className="text-xs text-ink/60">{inBag} already in your cart</span>}
               </div>
             )}
 
             <div className="mt-6 hidden gap-3 lg:grid lg:grid-cols-2">
-              <button onClick={add} disabled={out || maxQty <= 0} className="min-h-[52px] rounded border-2 border-onyx-300 font-display text-sm tracking-[0.12em] text-onyx-300 hover:bg-onyx-300 hover:text-gold-100 disabled:opacity-40">ADD TO BAG</button>
+              <button onClick={add} disabled={out || maxQty <= 0} className="min-h-[52px] rounded border-2 border-onyx-300 font-display text-sm tracking-[0.12em] text-onyx-300 hover:bg-onyx-300 hover:text-gold-100 disabled:opacity-40">ADD TO CART</button>
               <button onClick={buyNow} disabled={out || maxQty <= 0} className="min-h-[52px] rounded bg-onyx-300 font-display text-sm tracking-[0.12em] text-gold-100 hover:bg-onyx-200 disabled:opacity-40">BUY NOW</button>
             </div>
-            {!out && maxQty <= 0 && <p className="mt-2 text-sm text-maroon-500">You already have the maximum available in your bag.</p>}
+            {!out && maxQty <= 0 && <p className="mt-2 text-sm text-maroon-500">You already have the maximum available in your cart.</p>}
 
             <div className="mt-4 flex gap-3">
               <button onClick={() => wish.toggle(product.id)} aria-pressed={saved} className="inline-flex min-h-11 items-center gap-2 rounded border border-gold-500/60 px-4 text-sm text-ink hover:bg-cream-200">
@@ -197,7 +197,7 @@ export function ProductPage({ id }: { id: string }) {
 
       {/* Mobile action bar */}
       <div className="safe-bottom fixed inset-x-0 bottom-0 z-30 flex gap-3 border-t border-gold-500/40 bg-cream-100 px-4 pt-3 pb-3 lg:hidden">
-        <button onClick={add} disabled={out || maxQty <= 0} className="min-h-12 flex-1 rounded border-2 border-onyx-300 font-display text-xs tracking-[0.1em] text-onyx-300 disabled:opacity-40">ADD TO BAG</button>
+        <button onClick={add} disabled={out || maxQty <= 0} className="min-h-12 flex-1 rounded border-2 border-onyx-300 font-display text-xs tracking-[0.1em] text-onyx-300 disabled:opacity-40">ADD TO CART</button>
         <button onClick={buyNow} disabled={out || maxQty <= 0} className="min-h-12 flex-1 rounded bg-onyx-300 font-display text-xs tracking-[0.1em] text-gold-100 disabled:opacity-40">{out ? 'SOLD OUT' : 'BUY NOW'}</button>
       </div>
     </article>

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
+import { SearchOverlay } from '@/components/SearchOverlay';
 import { imgVariant } from '@/utils/images';
-import { Heart, Menu, Package, Search, ShoppingBag, User, X, Truck, LogOut, LayoutDashboard, LogIn } from 'lucide-react';
+import { Heart, Menu, Package, Search, ShoppingCart, User, X, Truck, LogOut, LayoutDashboard, LogIn } from 'lucide-react';
 import { useCart } from '@/context/CartContext';
 import { useAuth } from '@/context/AuthContext';
 import { useWishlist } from '@/context/WishlistContext';
@@ -92,7 +93,6 @@ export function Header({ route, onSignIn }: { route: Route; onSignIn: () => void
           <div className="hidden flex-1 lg:block"><div className="mx-auto max-w-2xl">{searchBox}</div></div>
 
           <div className="flex items-center">
-            <button onClick={() => setSearchOpen((v) => !v)} className={`${iconBtn} lg:hidden`} aria-label="Search" aria-expanded={searchOpen}><Search className="h-[22px] w-[22px]" /></button>
             <a href="/wishlist" className={`${iconBtn} hidden sm:grid`} aria-label={`Wishlist, ${wish.ids.size} saved`}>
               <Heart className="h-[22px] w-[22px]" />
               {wish.ids.size > 0 && <span className={badge}>{wish.ids.size}</span>}
@@ -112,13 +112,21 @@ export function Header({ route, onSignIn }: { route: Route; onSignIn: () => void
                 </div>
               )}
             </div>
-            <button onClick={() => setCartOpen(true)} className={iconBtn} aria-label={`Shopping bag, ${totalItems} item${totalItems === 1 ? '' : 's'}`}>
-              <ShoppingBag className="h-[22px] w-[22px]" />
+            <button onClick={() => setCartOpen(true)} className={iconBtn} aria-label={`Shopping cart, ${totalItems} item${totalItems === 1 ? '' : 's'}`}>
+              <ShoppingCart className="h-[22px] w-[22px]" />
               {totalItems > 0 && <span className={badge}>{totalItems}</span>}
             </button>
           </div>
         </div>
-        {searchOpen && <div className="px-3 pb-3 lg:hidden">{searchBox}</div>}
+        {/* Phones: always-visible search bar under the logo row; tapping it opens the full-screen search */}
+        <div className="px-3 pb-3 lg:hidden">
+          <button type="button" onClick={() => setSearchOpen(true)} aria-label="Search jewellery"
+            className="flex h-12 w-full items-center justify-between rounded-xl border border-ink/25 bg-white px-4 text-left text-[15px] text-ink/55 shadow-sm active:bg-cream-100">
+            <span className="truncate">Search jhumka, haram, kada…</span>
+            <Search className="h-5 w-5 shrink-0 text-ink/70" aria-hidden />
+          </button>
+        </div>
+        <SearchOverlay open={searchOpen} onClose={() => setSearchOpen(false)} />
       </div>
       
       {/* Mobile menu */}

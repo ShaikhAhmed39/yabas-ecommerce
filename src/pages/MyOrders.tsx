@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { JewelLoader } from '@/components/JewelLoader';
-import { AlertTriangle, ArrowLeft, CheckCircle2, Info, Package, RefreshCw, ShoppingBag, XCircle } from 'lucide-react';
+import { AlertTriangle, ArrowLeft, CheckCircle2, Info, Package, RefreshCw, ShoppingCart, XCircle } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { callFunction, errorMessage } from '@/lib/api';
 import { useAuth } from '@/context/AuthContext';
@@ -297,7 +297,7 @@ export function MyOrders({ onBack, onRequestReturn }: MyOrdersProps) {
 
         {!error && orders.length === 0 ? (
           <section className="rounded-2xl border border-cream-400 bg-white px-6 py-16 text-center">
-            <ShoppingBag className="mx-auto mb-4 text-stone-300" size={48} />
+            <ShoppingCart className="mx-auto mb-4 text-stone-300" size={48} />
             <h2 className="font-serif text-2xl text-onyx-300">No orders yet</h2>
             <p className="mt-2 text-stone-600">Your purchases will appear here after you place an order.</p>
             <button onClick={onBack} className="mt-6 rounded-lg bg-onyx-300 px-5 py-3 text-white">Explore Jewellery</button>

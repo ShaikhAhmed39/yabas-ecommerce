@@ -1,7 +1,7 @@
 import { go, productHref } from '@/lib/router';
 import { imgVariant } from '@/utils/images';
 import { useEffect } from 'react';
-import { X, Plus, Minus, Trash2, ShoppingBag } from 'lucide-react';
+import { X, Plus, Minus, Trash2, ShoppingCart } from 'lucide-react';
 import { useCart } from '@/context/CartContext';
 import { formatINR } from '@/utils/format';
 
@@ -31,14 +31,14 @@ export function CartDrawer({ onCheckout }: CartDrawerProps) {
       <aside
         role="dialog"
         aria-modal="true"
-        aria-label="Shopping bag"
+        aria-label="Shopping cart"
         className="fixed right-0 top-0 bottom-0 z-50 flex w-full max-w-[440px] flex-col bg-cream-100 shadow-medium animate-slide-in-right"
       >
         <div className="flex items-center justify-between border-b border-gold-400/30 px-5 py-4">
           <h2 className="font-display text-2xl text-onyx-300">
-            Your bag{totalItems > 0 && <span className="ml-2 text-base text-onyx-100">({totalItems})</span>}
+            Your cart{totalItems > 0 && <span className="ml-2 text-base text-onyx-100">({totalItems})</span>}
           </h2>
-          <button onClick={() => setCartOpen(false)} aria-label="Close bag" className="p-2 text-onyx-300 hover:text-gold-500 transition-colors">
+          <button onClick={() => setCartOpen(false)} aria-label="Close cart" className="p-2 text-onyx-300 hover:text-gold-500 transition-colors">
             <X className="h-5 w-5" />
           </button>
         </div>
@@ -46,9 +46,9 @@ export function CartDrawer({ onCheckout }: CartDrawerProps) {
         {items.length === 0 ? (
           <div className="flex flex-1 flex-col items-center justify-center px-8 text-center">
             <div className="flex h-24 w-20 items-end rounded-t-full justify-center border border-gold-400/50 pb-5">
-              <ShoppingBag className="h-6 w-6 text-gold-500" aria-hidden />
+              <ShoppingCart className="h-6 w-6 text-gold-500" aria-hidden />
             </div>
-            <p className="mt-6 font-display text-xl text-onyx-300">Your bag is empty</p>
+            <p className="mt-6 font-display text-xl text-onyx-300">Your cart is empty</p>
             <p className="mt-2 text-onyx-100">Pick a piece from the collection and it will wait for you here.</p>
             <button onClick={() => { setCartOpen(false); go('/shop'); }} className="mt-6 min-h-11 rounded bg-onyx-300 px-8 text-sm font-medium text-gold-100 hover:bg-onyx-200 transition-colors">
               Browse the collection
