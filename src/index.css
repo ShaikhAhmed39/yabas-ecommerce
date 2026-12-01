@@ -113,3 +113,9 @@ button.font-display, a.font-display, label.font-display, summary.font-display, s
 .badge-swing{animation:badge-swing 5s ease-in-out infinite}
 @keyframes badge-swing{0%{transform:translateX(-110%);opacity:0}10%,70%{transform:translateX(0);opacity:1}82%,100%{transform:translateX(-110%);opacity:0}}
 @media (prefers-reduced-motion:reduce){.badge-swing{animation:none}}
+
+/* Running announcement strip: the track holds N identical copies; sliding by half of it loops seamlessly */
+.marquee-track{animation:marquee 28s linear infinite}
+.marquee:hover .marquee-track{animation-play-state:paused}
+@keyframes marquee{to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){.marquee-track{animation:none}.marquee{overflow-x:auto}}
