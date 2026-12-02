@@ -4,13 +4,18 @@ import { useEffect } from 'react';
 import { X, Plus, Minus, Trash2, ShoppingCart } from 'lucide-react';
 import { useCart } from '@/context/CartContext';
 import { formatINR } from '@/utils/format';
+import { useProducts } from '@/context/ProductsContext';
 
 interface CartDrawerProps {
   onCheckout: () => void;
 }
 
 export function CartDrawer({ onCheckout }: CartDrawerProps) {
+  const { ensureFresh } = useProducts();
   const { items, isCartOpen, setCartOpen, updateQuantity, removeFromCart, totalPrice, totalItems } = useCart();
+
+  // the cart shows the live stock and price, not the cached list
+  useEffect(() => { if (isCartOpen) void ensureFresh(); }, [isCartOpen, ensureFresh]);
 
   useEffect(() => {
     if (!isCartOpen) return;

@@ -219,6 +219,7 @@ async function main() {
   writeSitemap(products, cats);
   // lets the 30-minute checker (GitHub Action) know which shop changes this build already contains
   fs.writeFileSync(path.join(DIST, 'build-info.json'), JSON.stringify({ built_at: new Date().toISOString(), latest_product_update: products.reduce((m, p) => (p.updated_at > m ? p.updated_at : m), ''), products: products.length }));
+  fs.writeFileSync(path.join(DIST, 'catalog.json'), JSON.stringify(products));
   writeLlms(products, cats, cfg);
   writeMerchantFeed(products, cfg);
   console.log(`[prerender] wrote ${pages.length} pages, sitemap.xml, llms.txt, llms-full.txt, feeds/google-products.xml`);
