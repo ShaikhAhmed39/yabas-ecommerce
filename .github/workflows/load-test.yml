@@ -1,0 +1,20 @@
+# Click "Run workflow" to send pretend visitors to the PUBLIC pages (home, shop, catalog file, product pages).
+# It does not touch sign-in, payments or the database. Pick how many simultaneous visitors to ramp up to.
+name: Load test (public pages)
+on:
+  workflow_dispatch:
+    inputs:
+      max_visitors:
+        description: 'Peak simultaneous visitors (start with 100, then 300, then 600)'
+        default: '100'
+jobs:
+  load:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: grafana/setup-k6-action@v1
+      - name: Run load test
+        env:
+          MAX_VUS: ${{ inputs.max_visitors }}
+        run: k6 run loadtest/site.js
