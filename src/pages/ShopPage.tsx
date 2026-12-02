@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Search, SlidersHorizontal, X } from 'lucide-react';
 import { ProductCard } from '@/components/ProductCard';
 import { SkeletonCard } from '@/components/SkeletonCard';
@@ -28,12 +28,15 @@ const BANDS = [
 const haystack = (p: Product) =>
   [p.title, p.category, p.sub_category, p.occasion_wear, p.material_type, p.polish_finish, p.description].join(' ').toLowerCase();
 
+const PAGE = 12; // pieces shown at first; "Show more" adds another 12
+
 export function ShopPage({ category: rawCategory, q }: { category: string; q: string }) {
   const { products, loading, error, refetch } = useProducts();
   const [sort, setSort] = useState<(typeof SORTS)[number]['v']>('new');
   const [band, setBand] = useState<(typeof BANDS)[number]['v']>('any');
   const [inStock, setInStock] = useState(false);
   const [filtersOpen, setFiltersOpen] = useState(false);
+  const [shown, setShown] = useState(PAGE);
   const [draft, setDraft] = useState(q);
 
   const categories = useMemo(() => ['All', ...new Set(products.map((p) => p.category).filter(Boolean))], [products]);
@@ -54,6 +57,9 @@ export function ShopPage({ category: rawCategory, q }: { category: string; q: st
           : sort === 'off' ? disc(b) - disc(a)
             : +new Date(b.created_at) - +new Date(a.created_at));
   }, [products, category, q, sort, band, inStock]);
+
+  // a new search or filter starts again from the first page
+  useEffect(() => { setShown(PAGE); }, [category, q, sort, band, inStock]);
 
   const { config } = useStoreConfig();
   const inCategory = useMemo(() => products.filter((p) => category === 'All' || p.category === category), [products, category]);
@@ -135,9 +141,17 @@ export function ShopPage({ category: rawCategory, q }: { category: string; q: st
             <button onClick={() => { setBand('any'); setInStock(false); go('/shop'); }} className="min-h-11 rounded bg-onyx-300 px-8 font-display text-xs tracking-[0.12em] text-gold-200">CLEAR EVERYTHING</button>
           </div>
         ) : (
-          <div className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4 lg:gap-6">
-            {list.map((p, i) => <ProductCard key={p.id} product={p} index={i} />)}
-          </div>
+          <>
+            <div className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4 lg:gap-6">
+              {list.slice(0, shown).map((p, i) => <ProductCard key={p.id} product={p} index={i} />)}
+            </div>
+            {list.length > shown && (
+              <div className="mt-8 text-center">
+                <p className="mb-3 text-sm text-ink/65">Showing {shown} of {list.length} pieces</p>
+                <button onClick={() => setShown((n) => n + PAGE)} className="min-h-12 rounded border-2 border-onyx-300 px-10 font-display text-xs tracking-[0.14em] text-onyx-300 hover:bg-onyx-300 hover:text-gold-100">SHOW MORE</button>
+              </div>
+            )}
+          </>
         )}
       </Section>
 

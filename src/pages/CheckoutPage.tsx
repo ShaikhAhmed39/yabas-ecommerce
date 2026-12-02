@@ -4,6 +4,7 @@ import { imgVariant } from '@/utils/images';
 import { ArrowLeft, Check, ChevronDown, CheckCircle2, Gift, Lock, ShieldCheck, Tag, Truck, X } from 'lucide-react';
 import { useCart } from '@/context/CartContext';
 import { useAuth } from '@/context/AuthContext';
+import { useProducts } from '@/context/ProductsContext';
 import { useStoreConfig } from '@/lib/storeConfig';
 import { callFunction, errorMessage } from '@/lib/api';
 import { supabase } from '@/lib/supabase';
@@ -43,6 +44,7 @@ function Field({ label, error, hint, children }: { label: string; error?: string
 }
 
 export function CheckoutPage({ onSignIn }: { onSignIn: () => void }) {
+  const { ensureFresh } = useProducts();
   const { items, totalPrice, clearCart } = useCart();
   const { user, loading: authLoading } = useAuth();
   const { num, config } = useStoreConfig();
@@ -67,6 +69,7 @@ export function CheckoutPage({ onSignIn }: { onSignIn: () => void }) {
   const requestRef = useRef<{ fp: string; id: string } | null>(null);
 
   useEffect(() => { if (!done) window.scrollTo({ top: 0 }); }, [step, done]);
+  useEffect(() => { void ensureFresh(); }, [ensureFresh]); // live price and stock before paying
   useEffect(() => {
     try { localStorage.setItem(FORM_KEY, JSON.stringify(form)); } catch { /* ignore */ }
   }, [form]);
