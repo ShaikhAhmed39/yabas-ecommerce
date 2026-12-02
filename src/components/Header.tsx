@@ -24,6 +24,18 @@ export function Header({ route, onSignIn }: { route: Route; onSignIn: () => void
   const [menuOpen, setMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [acctOpen, setAcctOpen] = useState(false);
+  // Phones: the full search bar shrinks into a search icon once the page is scrolled a little (and comes back at the top)
+  const [compact, setCompact] = useState(false);
+  useEffect(() => {
+    let raf = 0;
+    const onScroll = () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => setCompact((c) => (c ? window.scrollY > 24 : window.scrollY > 80)));
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => { window.removeEventListener('scroll', onScroll); cancelAnimationFrame(raf); };
+  }, []);
   const [q, setQ] = useState('');
   const acctRef = useRef<HTMLDivElement>(null);
   const signedIn = Boolean(user) && !isGuest;
@@ -93,6 +105,10 @@ export function Header({ route, onSignIn }: { route: Route; onSignIn: () => void
           <div className="hidden flex-1 lg:block"><div className="mx-auto max-w-2xl">{searchBox}</div></div>
 
           <div className="flex items-center">
+            <button type="button" onClick={() => setSearchOpen(true)} aria-label="Search jewellery" tabIndex={compact ? 0 : -1} aria-hidden={!compact}
+              className={`${iconBtn} lg:hidden transition-all duration-200 ${compact ? 'opacity-100' : 'pointer-events-none !w-0 overflow-hidden opacity-0'}`}>
+              <Search className="h-[22px] w-[22px]" />
+            </button>
             <a href="/wishlist" className={`${iconBtn} hidden sm:grid`} aria-label={`Wishlist, ${wish.ids.size} saved`}>
               <Heart className="h-[22px] w-[22px]" />
               {wish.ids.size > 0 && <span className={badge}>{wish.ids.size}</span>}
@@ -119,12 +135,16 @@ export function Header({ route, onSignIn }: { route: Route; onSignIn: () => void
           </div>
         </div>
         {/* Phones: always-visible search bar under the logo row; tapping it opens the full-screen search */}
-        <div className="px-3 pb-3 lg:hidden">
-          <button type="button" onClick={() => setSearchOpen(true)} aria-label="Search jewellery"
+        <div className={`grid transition-[grid-template-rows] duration-200 ease-out lg:hidden ${compact ? 'grid-rows-[0fr]' : 'grid-rows-[1fr]'}`} aria-hidden={compact}>
+         <div className="overflow-hidden">
+          <div className="px-3 pb-3">
+          <button type="button" onClick={() => setSearchOpen(true)} aria-label="Search jewellery" tabIndex={compact ? -1 : 0}
             className="flex h-12 w-full items-center justify-between rounded-xl border border-ink/25 bg-white px-4 text-left text-[15px] text-ink/55 shadow-sm active:bg-cream-100">
             <span className="truncate">Search jhumka, haram, kada…</span>
             <Search className="h-5 w-5 shrink-0 text-ink/70" aria-hidden />
           </button>
+          </div>
+         </div>
         </div>
         <SearchOverlay open={searchOpen} onClose={() => setSearchOpen(false)} />
       </div>
