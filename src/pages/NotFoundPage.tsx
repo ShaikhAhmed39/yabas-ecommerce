@@ -1,8 +1,11 @@
 import { Section } from '@/components/ornaments';
 import { shopHref } from '@/lib/router';
+import { useSeo } from '@/lib/seo';
 
 /** Shown for any address that does not exist (so Google never indexes a wrong address as the home page). */
 export function NotFoundPage() {
+  // The host answers unknown addresses with the app (status 200), so tell search engines this is not a real page.
+  useSeo({ title: 'Page not found', noindex: true });
   return (
     <Section className="py-20 text-center">
       <p className="font-display text-sm tracking-[0.2em] text-gold-500">ERROR 404</p>
