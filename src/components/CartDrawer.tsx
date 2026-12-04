@@ -1,18 +1,20 @@
 import { go, productHref } from '@/lib/router';
 import { imgVariant } from '@/utils/images';
-import { useEffect } from 'react';
+import { useEffect, useMemo } from 'react';
 import { X, Plus, Minus, Trash2, ShoppingCart } from 'lucide-react';
 import { useCart } from '@/context/CartContext';
 import { formatINR } from '@/utils/format';
 import { useProducts } from '@/context/ProductsContext';
+import { useStoreConfig } from '@/lib/storeConfig';
 
 interface CartDrawerProps {
   onCheckout: () => void;
 }
 
 export function CartDrawer({ onCheckout }: CartDrawerProps) {
-  const { ensureFresh } = useProducts();
-  const { items, isCartOpen, setCartOpen, updateQuantity, removeFromCart, totalPrice, totalItems } = useCart();
+  const { ensureFresh, products } = useProducts();
+  const { num } = useStoreConfig();
+  const { items, isCartOpen, setCartOpen, updateQuantity, removeFromCart, addToCart, totalPrice, totalItems } = useCart();
 
   // the cart shows the live stock and price, not the cached list
   useEffect(() => { if (isCartOpen) void ensureFresh(); }, [isCartOpen, ensureFresh]);
@@ -23,6 +25,21 @@ export function CartDrawer({ onCheckout }: CartDrawerProps) {
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [isCartOpen, setCartOpen]);
+
+  const shipFee = num('shipping_fee');
+  const freeOver = num('free_shipping_threshold');
+  const gap = freeOver > 0 && shipFee > 0 ? Math.max(0, freeOver - totalPrice) : 0;
+
+  // Real, in-stock pieces that are not in the cart yet: the ones that close the gap to free delivery
+  // (closest price first). Nothing is invented or scored; it is only a price match.
+  const closers = useMemo(() => {
+    if (gap <= 0) return [];
+    const inCart = new Set(items.map((i) => i.product.id));
+    const ok = products.filter((p) => p.stock > 0 && !inCart.has(p.id) && p.selling_price > 0);
+    const over = ok.filter((p) => p.selling_price >= gap).sort((a, b) => a.selling_price - b.selling_price);
+    const under = ok.filter((p) => p.selling_price < gap).sort((a, b) => b.selling_price - a.selling_price);
+    return [...over, ...under].slice(0, 2);
+  }, [gap, items, products]);
 
   if (!isCartOpen) return null;
 
@@ -94,7 +111,29 @@ export function CartDrawer({ onCheckout }: CartDrawerProps) {
               ))}
             </ul>
 
-            <div className="space-y-3 border-t border-gold-400/30 bg-cream-50 px-5 py-5">
+            {freeOver > 0 && shipFee > 0 && (
+              <div className="border-t border-gold-400/30 bg-cream-50 px-5 pt-4">
+                <p className="text-sm text-onyx-300" role="status">
+                  {gap > 0 ? <>Add <b>{formatINR(gap)}</b> more for <b>free delivery</b></> : <b className="text-[#1B6E45]">You have free delivery on this order</b>}
+                </p>
+                <div className="mt-2 h-2 overflow-hidden rounded-full bg-gold-400/25" role="progressbar" aria-valuemin={0} aria-valuemax={freeOver} aria-valuenow={Math.min(totalPrice, freeOver)} aria-label="Progress to free delivery">
+                  <div className={`h-full rounded-full transition-all duration-500 ${gap > 0 ? 'bg-gold-500' : 'bg-[#1B6E45]'}`} style={{ width: `${Math.min(100, (totalPrice / freeOver) * 100)}%` }} />
+                </div>
+                {closers.length > 0 && (
+                  <ul className="mt-3 space-y-2" aria-label="Pieces that complete free delivery">
+                    {closers.map((p) => (
+                      <li key={p.id} className="flex items-center gap-3">
+                        <img src={imgVariant(p.image_url, 'sm')} alt="" width={44} height={44} loading="lazy" className="h-11 w-11 flex-shrink-0 rounded object-cover" />
+                        <a href={productHref(p)} onClick={() => setCartOpen(false)} className="min-w-0 flex-1 text-[13px] leading-snug text-ink"><span className="line-clamp-1">{p.title}</span><span className="text-ink/65">{formatINR(p.selling_price)}</span></a>
+                        <button onClick={() => addToCart(p, 1)} className="min-h-9 rounded border border-onyx-300 px-3 text-xs font-medium text-onyx-300 hover:bg-onyx-300 hover:text-gold-100">ADD</button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            )}
+
+            <div className="space-y-3 bg-cream-50 px-5 py-5 border-t border-gold-400/30">
               <div className="flex items-baseline justify-between">
                 <span className="text-onyx-100">Subtotal</span>
                 <span className="font-display text-2xl text-onyx-300">{formatINR(totalPrice)}</span>

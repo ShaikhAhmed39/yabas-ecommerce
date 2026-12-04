@@ -9,7 +9,6 @@ import { compressImageToWebP } from '@/utils/imageCompress';
 import { deleteFromR2, uploadToR2 } from '@/utils/r2Upload';
 import { productImages } from '@/utils/images';
 import { calculateDiscount, formatINR } from '@/utils/format';
-import { productImages } from '@/utils/images';
 import { btnDanger, btnGhost, btnPrimary, Card, Field, inputCls, Notice, Toggle } from '@/components/admin/AdminUI';
 import type { Product, ProductInput } from '@/types';
 
