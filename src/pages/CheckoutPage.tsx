@@ -284,6 +284,19 @@ export function CheckoutPage({ onSignIn }: { onSignIn: () => void }) {
             <p className="font-mono text-2xl tracking-wider text-onyx-300">{done.orderNumber ?? done.orderId.slice(0, 8)}</p>
             <p className="mt-3 text-sm text-ink/75">We will send updates to <strong>{done.email}</strong>. You can follow it any time from My orders.</p>
           </div>
+          <ol className="mx-auto mt-6 max-w-sm space-y-3 text-left" aria-label="What happens next">
+            {[
+              ['Order confirmed', 'Your payment is safe with us.', true],
+              ['Packed with care', config.processing_time ? `We pack it within ${config.processing_time} working days.` : 'We check and pack your piece.', false],
+              ['Shipped', 'You get the tracking link by email.', false],
+              ['Delivered', config.delivery_estimate ? `Usually ${config.delivery_estimate} working days after dispatch.` : 'Delivered to your door.', false],
+            ].map(([t, d, on]) => (
+              <li key={String(t)} className="flex gap-3">
+                <span className={`mt-0.5 grid h-6 w-6 flex-shrink-0 place-items-center rounded-full border-2 ${on ? 'border-[#1B6E45] bg-[#1B6E45] text-white' : 'border-gold-500/50'}`}>{on && <Check className="h-3.5 w-3.5" aria-hidden />}</span>
+                <span><span className="block text-sm font-medium text-ink">{String(t)}</span><span className="block text-[13px] text-ink/65">{String(d)}</span></span>
+              </li>
+            ))}
+          </ol>
           {card && (
             <div className="mt-8">
               <h2 className="font-display text-lg tracking-wide text-maroon-500">A little thank-you for you</h2>
