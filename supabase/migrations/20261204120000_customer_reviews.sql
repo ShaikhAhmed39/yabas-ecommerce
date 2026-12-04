@@ -99,6 +99,7 @@ end $$;
 revoke all on function public.submit_product_review(uuid, uuid, int, text, text[]), public.public_reviews(), public.admin_moderate_review(uuid, text) from public;
 grant execute on function public.submit_product_review(uuid, uuid, int, text, text[]) to authenticated;
 grant execute on function public.public_reviews() to anon, authenticated, service_role;
+revoke execute on function public.submit_product_review(uuid, uuid, int, text, text[]) from anon;
 revoke execute on function public.admin_moderate_review(uuid, text) from anon;
 grant execute on function public.admin_moderate_review(uuid, text) to authenticated;
 
