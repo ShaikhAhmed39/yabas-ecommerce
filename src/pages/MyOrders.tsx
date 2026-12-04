@@ -7,6 +7,7 @@ import { useAuth } from '@/context/AuthContext';
 import { Stepper } from '@/components/orders/Stepper';
 import { ShipmentCard } from '@/components/orders/ShipmentCard';
 import { RewardsSection } from '@/components/orders/RewardsSection';
+import { ReviewForm } from '@/components/ReviewForm';
 import {
   canCancel,
   forwardSteps,
@@ -96,6 +97,16 @@ export function MyOrders({ onBack, onRequestReturn }: MyOrdersProps) {
   const [cancelBusy, setCancelBusy] = useState(false);
   const [cancelError, setCancelError] = useState<string | null>(null);
   const loadId = useRef(0);
+  // reviews: null = the review feature is not switched on yet (buttons stay hidden)
+  const [myReviews, setMyReviews] = useState<Record<string, string> | null>(null);
+  const [reviewing, setReviewing] = useState<string | null>(null); // `${orderId}:${productId}`
+  const loadMyReviews = useCallback(async () => {
+    if (!user) return;
+    const { data, error: e } = await supabase.from('product_reviews').select('product_id, status').eq('user_id', user.id);
+    if (e) { setMyReviews(null); return; }
+    setMyReviews(Object.fromEntries((data ?? []).map((r: { product_id: string; status: string }) => [r.product_id, r.status])));
+  }, [user]);
+  useEffect(() => { void loadMyReviews(); }, [loadMyReviews]);
 
   const loadOrders = useCallback(
     async (silent = false) => {
@@ -352,6 +363,11 @@ export function MyOrders({ onBack, onRequestReturn }: MyOrdersProps) {
                                 </p>
                               </div>
                               <p className="text-sm font-semibold text-stone-800">{money(Number(item.unit_price) * item.quantity)}</p>
+                              {myReviews && isPaid(order) && order.delivery_status === 'delivered' && item.product_id && (
+                                myReviews[item.product_id]
+                                  ? <span className="text-sm text-stone-600">{myReviews[item.product_id] === 'approved' ? 'Review published' : myReviews[item.product_id] === 'rejected' ? 'Review not published' : 'Review sent, waiting for approval'}</span>
+                                  : <button onClick={() => setReviewing(`${order.id}:${item.product_id}`)} className="rounded-lg border border-cream-400 px-4 py-2 text-sm font-medium text-onyx-300 transition hover:bg-cream-50">Write a review</button>
+                              )}
                               {canReturn && left > 0 && (
                                 <button
                                   onClick={() => onRequestReturn(order, item, left)}
@@ -361,6 +377,12 @@ export function MyOrders({ onBack, onRequestReturn }: MyOrdersProps) {
                                 </button>
                               )}
                             </div>
+
+                            {user && item.product_id && reviewing === `${order.id}:${item.product_id}` && (
+                              <ReviewForm userId={user.id} orderId={order.id} productId={item.product_id} productTitle={item.product_title}
+                                onCancel={() => setReviewing(null)}
+                                onDone={() => { setReviewing(null); setNotice('Thank you! Your review was sent. It will appear after we approve it.'); void loadMyReviews(); }} />
+                            )}
 
                             {requests.map((rr) => {
                               const steps = returnSteps(rr.status);

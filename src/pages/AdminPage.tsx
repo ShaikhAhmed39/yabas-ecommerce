@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Activity, Coins, FileText, Gift, Image as ImageIcon, Layers, LayoutDashboard, LogOut, Menu, Package, Settings, ShoppingBag, Store, Tag, Undo2, X } from 'lucide-react';
+import { Activity, Coins, FileText, Gift, Image as ImageIcon, Layers, LayoutDashboard, LogOut, Menu, Package, Settings, ShoppingBag, Star, Store, Tag, Undo2, X } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { DashboardPanel } from '@/components/admin/DashboardPanel';
 import { OrdersPanel } from '@/components/admin/OrdersPanel';
@@ -13,11 +13,13 @@ import { SettingsPanel } from '@/components/admin/SettingsPanel';
 import { CatalogPanel } from '@/components/admin/CatalogPanel';
 import { GoldRatePanel } from '@/components/admin/GoldRatePanel';
 import { HealthPanel } from '@/components/admin/HealthPanel';
+import { ReviewsPanel } from '@/components/admin/ReviewsPanel';
 
 const SECTIONS = [
   { id: 'dashboard', title: 'Dashboard', icon: LayoutDashboard, hint: 'Sales and what needs you today' },
   { id: 'orders', title: 'Orders & delivery', icon: ShoppingBag, hint: 'Track, ship, correct and cancel orders' },
   { id: 'returns', title: 'Returns & refunds', icon: Undo2, hint: 'Review requests, schedule pickups, refund' },
+  { id: 'reviews', title: 'Reviews', icon: Star, hint: 'Approve customer reviews before they show' },
   { id: 'products', title: 'Products', icon: Package, hint: 'Photos, prices and stock' },
   { id: 'catalog', title: 'Categories', icon: Layers, hint: 'Add or remove categories, sub-categories and occasions' },
   { id: 'hero', title: 'Home banner', icon: ImageIcon, hint: 'Hero photos from Cloudinary' },
@@ -81,6 +83,7 @@ export function AdminPage({ onNavigate }: { onNavigate: (page: 'storefront') => 
         {tab === 'dashboard' && <DashboardPanel go={open} />}
         {tab === 'orders' && <OrdersPanel />}
         {tab === 'returns' && <ReturnsPanel />}
+        {tab === 'reviews' && <ReviewsPanel />}
         {tab === 'products' && <ProductsAdmin />}
         {tab === 'catalog' && <CatalogPanel />}
         {tab === 'hero' && <HeroMediaManager />}

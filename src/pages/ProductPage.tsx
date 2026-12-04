@@ -17,6 +17,8 @@ import { NotifyMe } from '@/components/NotifyMe';
 import { ProductSchema } from '@/components/ProductSchema';
 import { productSpecs, productSummary } from '@/lib/schema';
 import { useSeo } from '@/lib/seo';
+import { ProductReviews, Stars } from '@/components/ProductReviews';
+import { summarize, useProductReviews } from '@/lib/reviews';
 import { expectedDelivery, formatDeliveryRange } from '@/lib/delivery';
 
 export function ProductPage({ id }: { id: string }) {
@@ -45,6 +47,9 @@ export function ProductPage({ id }: { id: string }) {
     },
     [products, product],
   );
+
+  const reviews = useProductReviews(product?.id);
+  const rs = summarize(reviews);
 
   if (loading && !product) {
     return <Section className="py-10"><div className="grid gap-8 lg:grid-cols-2"><SkeletonCard /><SkeletonCard /></div></Section>;
@@ -111,6 +116,10 @@ export function ProductPage({ id }: { id: string }) {
           <div className="min-w-0">
             <p className="text-xs uppercase tracking-[0.18em] text-gold-600">{product.category}{product.sub_category ? ` · ${product.sub_category}` : ''}</p>
             <h1 className="mt-1 font-display text-2xl leading-snug tracking-wide text-onyx-300 sm:text-3xl">{product.title}</h1>
+
+            {rs.count > 0 && (
+              <a href="#reviews" className="mt-2 inline-flex items-center gap-2 text-sm text-ink/80"><Stars value={rs.avg} /><b className="font-medium">{rs.avg.toFixed(1)}</b><span className="underline underline-offset-4">{rs.count} review{rs.count === 1 ? '' : 's'}</span></a>
+            )}
 
             <p className="mt-3 flex flex-wrap items-baseline gap-3">
               <span className="text-3xl font-semibold text-ink">{formatINR(product.selling_price)}</span>
@@ -194,6 +203,8 @@ export function ProductPage({ id }: { id: string }) {
           </div>
         </div>
       </Section>
+
+      <ProductReviews reviews={reviews} />
 
       {related.length > 0 && (
         <aside className="mt-14" aria-label="Related pieces">

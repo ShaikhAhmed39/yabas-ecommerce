@@ -37,7 +37,20 @@ export function productSpecs(p: Product): [string, string][] {
   return rows.filter((r): r is [string, string] => Boolean(r[1] && String(r[1]).trim()));
 }
 
-export function productSchema(p: Product, cfg: StoreConfig): Json {
+/** Real, owner-approved reviews only. Without any, no rating is published at all. */
+export function reviewSchema(reviews: { rating: number; body: string; display_name: string; created_at: string }[] | undefined): Json {
+  if (!reviews || reviews.length === 0) return {};
+  const avg = Math.round((reviews.reduce((n, r) => n + r.rating, 0) / reviews.length) * 10) / 10;
+  return {
+    aggregateRating: { '@type': 'AggregateRating', ratingValue: avg, reviewCount: reviews.length, bestRating: 5, worstRating: 1 },
+    review: reviews.slice(0, 5).map((r) => ({
+      '@type': 'Review', author: { '@type': 'Person', name: r.display_name }, datePublished: r.created_at.slice(0, 10),
+      reviewRating: { '@type': 'Rating', ratingValue: r.rating, bestRating: 5, worstRating: 1 }, reviewBody: r.body.slice(0, 1200),
+    })),
+  };
+}
+
+export function productSchema(p: Product, cfg: StoreConfig, reviews?: { rating: number; body: string; display_name: string; created_at: string }[]): Json {
   const url = abs(productHref(p));
   const transit = parseDays(cfg.delivery_estimate);
   const handling = parseDays(cfg.processing_time);
@@ -76,7 +89,7 @@ export function productSchema(p: Product, cfg: StoreConfig): Json {
       },
       shippingDetails: shipping,
     }),
-    // aggregateRating is intentionally absent: it is added only when real customer reviews exist.
+    ...reviewSchema(reviews),
   });
 }
 
