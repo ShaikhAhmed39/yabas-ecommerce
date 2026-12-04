@@ -4,6 +4,7 @@ import { buildForwardOrderPayload, buildReturnOrderPayload, formatShiprocketDate
 import { extractMessage, ShiprocketProvider } from "../shipping/shiprocket.ts";
 import { MockProvider } from "../shipping/mock.ts";
 import { renderEmail } from "../notify.ts";
+import { renderAlert } from "../alerts.ts";
 import { hmacSha256Hex, safeEqualHex, safeEqualStrings } from "../crypto.ts";
 import { verifyWebhookSignature } from "../razorpay.ts";
 import { ShippingError } from "../shipping/types.ts";
@@ -83,6 +84,14 @@ Deno.test("e-mail rendering escapes HTML and includes tracking", () => {
   assert(!m.html.includes("<b>Asha</b>"));
   assert(m.html.includes("&lt;b&gt;"));
   assert(renderEmail("refund_processed", { name: "A", orderNumber: "X", amountRupees: 1499 }).text.includes("₹1,499"));
+});
+
+Deno.test("owner alerts: short, first name only, no private details", () => {
+  const a = renderAlert("order_paid", { orderNumber: "YB001001", customerName: "Asha Khan", amountRupees: 1499 });
+  assert(a.subject.includes("YB001001") && a.subject.includes("₹1,499"));
+  assert(a.text.includes("Asha") && !a.text.includes("Khan"));
+  assert(renderAlert("payment_problem", { orderNumber: "X" }).text.includes("Do not ask the customer to pay again"));
+  assert(renderAlert("refund_started", { orderNumber: "X", note: "customer paid twice" }).text.includes("paid twice"));
 });
 
 Deno.test("signature helpers", async () => {
