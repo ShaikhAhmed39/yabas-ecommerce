@@ -19,12 +19,13 @@ import { productSpecs, productSummary } from '@/lib/schema';
 import { useSeo } from '@/lib/seo';
 import { ProductReviews, Stars } from '@/components/ProductReviews';
 import { summarize, useProductReviews } from '@/lib/reviews';
+import { expectedDelivery, formatDeliveryRange } from '@/lib/delivery';
 
 export function ProductPage({ id }: { id: string }) {
   const { products, loading } = useProducts();
   const { addToCart, setCartOpen, items } = useCart();
   const wish = useWishlist();
-  const { config } = useStoreConfig();
+  const { config, num } = useStoreConfig();
   const product = products.find((p) => p.slug === id) ?? products.find((p) => p.id === id);
   const [qty, setQty] = useState(1);
   const [pin, setPin] = useState('');
@@ -90,6 +91,12 @@ export function ProductPage({ id }: { id: string }) {
   };
 
   const specs = productSpecs(product);
+  const shipFee = num('shipping_fee');
+  const freeOver = num('free_shipping_threshold');
+  const shipLine = shipFee <= 0 ? 'Free delivery on every order.'
+    : freeOver > 0 ? `Delivery ${formatINR(shipFee)} · free on orders of ${formatINR(freeOver)} or more.`
+      : `Delivery ${formatINR(shipFee)}.`;
+  const arrival = delivery.state === 'yes' ? expectedDelivery(config, delivery.days) : null;
 
   const detail = 'border-t border-gold-500/30 py-4';
 
@@ -119,7 +126,7 @@ export function ProductPage({ id }: { id: string }) {
               {hasDiscount && <><span className="text-lg text-ink/55 line-through">{formatINR(product.original_price)}</span>
                 {discount > 0 && <span className="rounded-sm bg-onyx-300 px-2 py-0.5 text-sm text-gold-100">{discount}% off</span>}</>}
             </p>
-            <p className="mt-1 text-[13px] text-ink/60">Delivery charges, if any, are shown at checkout.</p>
+            <p className="mt-1 text-[13px] text-ink/60">{shipLine}</p>
 
             <p className={`mt-3 text-sm font-medium ${out ? 'text-maroon-500' : product.stock <= 5 ? 'text-maroon-500' : 'text-[#1B6E45]'}`}>
               {out ? 'Currently sold out' : product.stock <= 5 ? `Hurry, only ${product.stock} left` : 'In stock'}
@@ -163,7 +170,7 @@ export function ProductPage({ id }: { id: string }) {
               </form>
               <p className="mt-2 min-h-[1.25rem] text-sm" role="status">
                 {delivery.state === 'bad' && <span className="text-maroon-500">Enter a valid 6-digit PIN code.</span>}
-                {delivery.state === 'yes' && <span className="text-[#1B6E45]">We deliver to {pin}{delivery.days ? `, usually in about ${delivery.days} day${delivery.days === 1 ? '' : 's'} after dispatch` : ''}.</span>}
+                {delivery.state === 'yes' && <span className="text-[#1B6E45]">We deliver to {pin}.{arrival ? <> Order today and it usually arrives <b>{formatDeliveryRange(arrival)}</b>.</> : delivery.days ? ` Usually about ${delivery.days} day${delivery.days === 1 ? '' : 's'} after dispatch.` : ''}</span>}
                 {delivery.state === 'no' && <span className="text-maroon-500">Sorry, our courier does not deliver to {pin} yet.</span>}
                 {delivery.state === 'unknown' && <span className="text-ink/70">We will confirm delivery for {pin} when you order.</span>}
               </p>
@@ -207,7 +214,8 @@ export function ProductPage({ id }: { id: string }) {
       )}
 
       {/* Mobile action bar */}
-      <div className="safe-bottom fixed inset-x-0 bottom-0 z-30 flex gap-3 border-t border-gold-500/40 bg-cream-100 px-4 pt-3 pb-3 lg:hidden">
+      <div className="safe-bottom fixed inset-x-0 bottom-0 z-30 flex items-center gap-3 border-t border-gold-500/40 bg-cream-100 px-4 pt-3 pb-3 lg:hidden">
+        <p className="min-w-0 shrink-0 leading-tight"><span className="block text-lg font-semibold text-ink">{formatINR(product.selling_price * qty)}</span>{qty > 1 && <span className="block text-[11px] text-ink/60">{qty} × {formatINR(product.selling_price)}</span>}</p>
         <button onClick={add} disabled={out || maxQty <= 0} className="min-h-12 flex-1 rounded border-2 border-onyx-300 font-display text-xs tracking-[0.1em] text-onyx-300 disabled:opacity-40">ADD TO CART</button>
         <button onClick={buyNow} disabled={out || maxQty <= 0} className="min-h-12 flex-1 rounded bg-onyx-300 font-display text-xs tracking-[0.1em] text-gold-100 disabled:opacity-40">{out ? 'SOLD OUT' : 'BUY NOW'}</button>
       </div>
