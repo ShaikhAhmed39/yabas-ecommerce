@@ -6,6 +6,7 @@ import { HttpError } from "./http.ts";
 import { capturePayment, RazorpayError, type RzpPayment } from "./razorpay.ts";
 import { issueRefund } from "./refunds.ts";
 import { sendMail } from "./notify.ts";
+import { alertOwners } from "./alerts.ts";
 
 export interface SettleOrder {
   id: string;
@@ -62,6 +63,7 @@ export async function settlePayment(db: Db, order: SettleOrder, payment: RzpPaym
   });
   if (error) {
     console.error("confirm_order_payment failed:", error.message);
+    await alertOwners("payment_problem", { orderNumber: order.order_number, customerName: order.customer_name, amountRupees: Number(order.total_amount) });
     throw new HttpError(500, "Payment was received but the order needs reconciliation. Do not pay again.");
   }
   const r = data as {
@@ -73,6 +75,7 @@ export async function settlePayment(db: Db, order: SettleOrder, payment: RzpPaym
     await sendMail(await userEmail(db, order.user_id, order.id), "order_confirmed", {
       name: order.customer_name, orderNumber: order.order_number,
     });
+    await alertOwners("order_paid", { orderNumber: order.order_number, customerName: order.customer_name, amountRupees: Number(order.total_amount) });
     // Scratch card (only if the owner switched the feature on). Must never break a paid order.
     try {
       await db.rpc("issue_scratch_card", { p_order_id: order.id });
@@ -92,12 +95,18 @@ export async function settlePayment(db: Db, order: SettleOrder, payment: RzpPaym
         actor: "system",
         ...(r.duplicatePayment ? { paymentId: payment.id, paymentMaxPaise: payment.amount } : {}),
       });
+      await alertOwners("refund_started", {
+        orderNumber: order.order_number, customerName: order.customer_name, amountRupees: payment.amount / 100,
+        note: reason === "duplicate_payment" ? "customer paid twice" : "payment arrived after the order expired",
+      });
       return { outcome: "refund_started", reason, refundStatus: refund.status };
     } catch (e) {
       // The refund row is already saved ('creating'); the reconcile job retries with the same idempotency key.
       console.error("Automatic refund could not be sent yet:", e instanceof Error ? e.message : e);
+      await alertOwners("refund_retry", { orderNumber: order.order_number, customerName: order.customer_name, amountRupees: payment.amount / 100 });
       return { outcome: "refund_pending_retry", reason };
     }
   }
+  await alertOwners("payment_problem", { orderNumber: order.order_number, customerName: order.customer_name, amountRupees: Number(order.total_amount) });
   throw new HttpError(500, "Order payment state needs reconciliation.");
 }

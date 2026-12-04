@@ -55,6 +55,13 @@ supabase functions deploy            # deploys every function in supabase/functi
 ```
 `supabase/config.toml` already marks `razorpay-webhook`, `courier-webhook`, `reconcile-orders`, `check-delivery` as public (they prove who they are by signature/token). Everything else requires a signed-in user, and admin functions additionally check `admin_users` on the server.
 
+## Instant phone alerts for the owners (optional)
+
+Every paid order, automatic refund and "payment needs a look" case sends one short message (order number, amount, first name only) to **everyone at the same moment**.
+* **Telegram (recommended):** create a bot with @BotFather, make a Telegram group, add the bot and both owners, then set `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID` as function secrets.
+* **E-mail (extra):** set `OWNER_ALERT_EMAILS` (comma separated). Uses the same Resend settings as customer e-mails.
+Alerts are best-effort: if Telegram or Resend is down, the order still completes.
+
 ## 5. Safety-net job
 
 Open `supabase/cron.sql`, replace `<PROJECT_REF>` and `<CRON_SECRET>`, run it once. Every 15 minutes it: settles payments whose webhook never arrived, frees stock held by abandoned checkouts, retries refunds Razorpay did not answer, and polls parcels with no update for 6 hours.
