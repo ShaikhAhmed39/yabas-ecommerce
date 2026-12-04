@@ -33,6 +33,9 @@ async function sb<T>(pathAndQuery: string, init?: RequestInit): Promise<T> {
   return (await res.json()) as T;
 }
 
+interface PubReview { id: string; product_id: string; rating: number; body: string; photo_urls: string[]; display_name: string; created_at: string }
+let REVIEWS: PubReview[] = [];
+
 interface Page { urlPath: string; title: string; description: string; image?: string; type?: 'website' | 'product'; jsonLd: Json[]; body: string; noindex?: boolean }
 
 function headFor(p: Page): string {
@@ -106,7 +109,7 @@ function buildPages(products: Product[], cfg: StoreConfig): Page[] {
     const desc = (p.description?.trim() || productSummary(p, cfg)).replace(/\s+/g, ' ').slice(0, 155);
     pages.push({
       urlPath: productHref(p), type: 'product', image: img, title: `${p.title} | Buy ${p.category || 'Jewellery'} Online`, description: desc,
-      jsonLd: [productSchema(p, cfg), breadcrumbSchema([{ name: 'Home', path: '/' }, { name: p.category || 'Shop', path: p.category ? collectionHref(p.category) : '/shop' }, { name: p.title, path: productHref(p) }])],
+      jsonLd: [productSchema(p, cfg, REVIEWS.filter((r) => r.product_id === p.id)), breadcrumbSchema([{ name: 'Home', path: '/' }, { name: p.category || 'Shop', path: p.category ? collectionHref(p.category) : '/shop' }, { name: p.title, path: productHref(p) }])],
       body: `${nav(crumbs([{ name: 'Home', path: '/' }, ...(p.category ? [{ name: p.category, path: collectionHref(p.category) }] : []), { name: p.title }]))}<main><article><h1>${esc(p.title)}</h1>${img ? `<img src="${esc(img)}" alt="${esc(p.title)}" width="800" height="1000" />` : ''}<p><strong>Quick summary:</strong> ${esc(productSummary(p, cfg))}</p><p>Price: ${inr(p.selling_price)}${p.original_price && p.original_price > p.selling_price ? ` (was ${inr(p.original_price)})` : ''}. ${p.stock > 0 ? 'In stock.' : 'Currently sold out.'}</p>${p.description ? `<h2>About this piece</h2><p>${esc(p.description)}</p>` : ''}<h2>Specifications &amp; Care</h2><table><tbody>${specs.map(([k, v]) => `<tr><th scope="row">${esc(k)}</th><td>${esc(v)}</td></tr>`).join('')}<tr><th scope="row">Product type</th><td>Imitation jewellery, gold plated. Not solid gold.</td></tr><tr><th scope="row">Care</th><td>${esc(p.care_notes?.trim() || 'Keep dry, avoid perfume and water, store apart from other pieces.')}</td></tr></tbody></table><h2>Delivery and returns</h2><p>${esc(cfg.delivery_estimate ? `Delivered across India in ${cfg.delivery_estimate} working days after dispatch. ` : 'Delivered across India. ')}Return requests are accepted within 7 days of delivery. See the <a href="${POLICY_LINKS.returns.href}">Return &amp; Refund Policy</a>.</p></article><aside><h2>${p.stock > 0 ? 'You may also love' : 'Similar pieces available now'}</h2>${productList(related)}</aside></main>${footer(cats)}`,
     });
   }
@@ -206,6 +209,7 @@ async function main() {
   const products = await sb<Product[]>('products?select=*&order=created_at.desc');
   let cfg: StoreConfig = {};
   try { cfg = await sb<StoreConfig>('rpc/get_store_config', { method: 'POST', body: '{}' }); } catch { /* settings are optional */ }
+  try { REVIEWS = await sb<PubReview[]>('rpc/public_reviews', { method: 'POST', body: '{}' }); } catch { /* reviews are optional (feature may not be switched on yet) */ }
   if (!products.length) { console.warn('[prerender] no products: skipping'); return; }
   if (products.some((p) => !p.slug)) { console.warn('[prerender] products without slug: skipping (apply the slug migration first)'); return; }
   const cats = [...new Set(products.map((p) => p.category).filter(Boolean))];
@@ -220,6 +224,7 @@ async function main() {
   // lets the 30-minute checker (GitHub Action) know which shop changes this build already contains
   fs.writeFileSync(path.join(DIST, 'build-info.json'), JSON.stringify({ built_at: new Date().toISOString(), latest_product_update: products.reduce((m, p) => (p.updated_at > m ? p.updated_at : m), ''), products: products.length }));
   fs.writeFileSync(path.join(DIST, 'catalog.json'), JSON.stringify(products));
+  fs.writeFileSync(path.join(DIST, 'reviews.json'), JSON.stringify(REVIEWS));
   writeLlms(products, cats, cfg);
   writeMerchantFeed(products, cfg);
   console.log(`[prerender] wrote ${pages.length} pages, sitemap.xml, llms.txt, llms-full.txt, feeds/google-products.xml`);
