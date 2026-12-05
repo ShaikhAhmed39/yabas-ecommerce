@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { cleanDays } from '@/lib/schema';
 import { supabase } from '@/lib/supabase';
 import { readCache, saveCache } from '@/lib/offline';
 
@@ -21,6 +22,10 @@ interface Ctx {
   whatsappLink: (message?: string) => string | null;
 }
 
+function tidy(c: StoreConfig): StoreConfig {
+  return { ...c, ...(c.delivery_estimate ? { delivery_estimate: cleanDays(c.delivery_estimate) } : {}), ...(c.processing_time ? { processing_time: cleanDays(c.processing_time) } : {}) };
+}
+
 const StoreConfigContext = createContext<Ctx | undefined>(undefined);
 
 export function digitsOnly(v: string | undefined): string {
@@ -28,13 +33,13 @@ export function digitsOnly(v: string | undefined): string {
 }
 
 export function StoreConfigProvider({ children }: { children: ReactNode }) {
-  const [config, setConfig] = useState<StoreConfig>(() => readCache<StoreConfig>('store-config') ?? {});
+  const [config, setConfig] = useState<StoreConfig>(() => tidy(readCache<StoreConfig>('store-config') ?? {}));
   const [loaded, setLoaded] = useState(false);
 
   const refresh = async () => {
     try {
       const { data, error } = await supabase.rpc('get_store_config');
-      if (!error && data && typeof data === 'object') { setConfig(data as StoreConfig); saveCache('store-config', data); }
+      if (!error && data && typeof data === 'object') { setConfig(tidy(data as StoreConfig)); saveCache('store-config', data); }
     } catch {
       /* the store works with empty settings */
     } finally {

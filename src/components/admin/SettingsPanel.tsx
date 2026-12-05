@@ -19,7 +19,7 @@ const GROUPS: { title: string; note?: string; fields: { k: K; label: string; hin
     { k: 'grievance_name', label: 'Name and designation' }, { k: 'grievance_email', label: 'Grievance e-mail', type: 'email' }, { k: 'grievance_phone', label: 'Grievance phone', type: 'tel' },
   ] },
   { title: 'Delivery & policy text', fields: [
-    { k: 'processing_time', label: 'Order processing time', hint: 'e.g. 1–2 working days' }, { k: 'delivery_estimate', label: 'Delivery estimate', hint: 'e.g. 3–7 (working days after dispatch)' },
+    { k: 'processing_time', label: 'Order processing time', hint: 'days only, e.g. 1–2' }, { k: 'delivery_estimate', label: 'Delivery estimate', hint: 'days after dispatch, e.g. 3–7' },
     { k: 'return_shipping_rule', label: 'Return shipping rule', wide: true, hint: 'Who pays for return shipping, and when' }, { k: 'policy_effective_date', label: 'Policy effective date', hint: 'e.g. 1 December 2026' },
   ] },
   { title: 'Charges', note: 'The server applies these when the order is created. Leave a field empty for none.', fields: [
