@@ -11,7 +11,7 @@ import type { Product } from '../src/types';
 import type { StoreConfig } from '../src/lib/storeConfig';
 import {
   SITE_URL, BRAND, breadcrumbSchema, collectionFaqs, collectionSchema, faqSchema, organizationSchema,
-  productSchema, productSpecs, productSummary, type Json,
+  productSchema, productSpecs, productSummary, cleanDays, type Json,
 } from '../src/lib/schema';
 import { collectionHref, productHref } from '../src/lib/router';
 import { productImages } from '../src/utils/images';
@@ -210,6 +210,8 @@ async function main() {
   let cfg: StoreConfig = {};
   try { cfg = await sb<StoreConfig>('rpc/get_store_config', { method: 'POST', body: '{}' }); } catch { /* settings are optional */ }
   try { REVIEWS = await sb<PubReview[]>('rpc/public_reviews', { method: 'POST', body: '{}' }); } catch { /* reviews are optional (feature may not be switched on yet) */ }
+  if (cfg.delivery_estimate) cfg.delivery_estimate = cleanDays(cfg.delivery_estimate);
+  if (cfg.processing_time) cfg.processing_time = cleanDays(cfg.processing_time);
   if (!products.length) { console.warn('[prerender] no products: skipping'); return; }
   if (products.some((p) => !p.slug)) { console.warn('[prerender] products without slug: skipping (apply the slug migration first)'); return; }
   const cats = [...new Set(products.map((p) => p.category).filter(Boolean))];

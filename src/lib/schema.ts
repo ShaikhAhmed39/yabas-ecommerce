@@ -25,6 +25,13 @@ export function parseDays(text: string | undefined): { min: number; max: number 
   return one ? { min: Number(one[1]), max: Number(one[1]) } : null;
 }
 
+/** Tidies a "days" setting typed by the owner ("3-7 (working days after dispatch", "1–2 working days") to just "3–7" or "1–2". */
+export function cleanDays(text: string | undefined): string {
+  const d = parseDays(text);
+  if (!d) return (text ?? '').trim();
+  return d.min === d.max ? String(d.min) : `${d.min}–${d.max}`;
+}
+
 export const organizationRef = { '@type': 'Organization', name: BRAND, url: SITE_URL };
 
 /** The details a customer can see on the product page, as name/value pairs (also used for the specifications table). */
