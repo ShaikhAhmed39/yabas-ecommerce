@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Activity, Coins, FileText, Gift, Image as ImageIcon, Layers, LayoutDashboard, LogOut, Menu, Package, Settings, ShoppingBag, Star, Store, Tag, Undo2, X } from 'lucide-react';
+import { Activity, Coins, FileText, Gift, Image as ImageIcon, Layers, LayoutDashboard, LogOut, Menu, Package, ListChecks, Settings, ShoppingBag, Star, Store, Tag, Undo2, X } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { DashboardPanel } from '@/components/admin/DashboardPanel';
 import { OrdersPanel } from '@/components/admin/OrdersPanel';
@@ -14,6 +14,7 @@ import { CatalogPanel } from '@/components/admin/CatalogPanel';
 import { GoldRatePanel } from '@/components/admin/GoldRatePanel';
 import { HealthPanel } from '@/components/admin/HealthPanel';
 import { ReviewsPanel } from '@/components/admin/ReviewsPanel';
+import { ListingQualityPanel } from '@/components/admin/ListingQualityPanel';
 
 const SECTIONS = [
   { id: 'dashboard', title: 'Dashboard', icon: LayoutDashboard, hint: 'Sales and what needs you today' },
@@ -21,6 +22,7 @@ const SECTIONS = [
   { id: 'returns', title: 'Returns & refunds', icon: Undo2, hint: 'Review requests, schedule pickups, refund' },
   { id: 'reviews', title: 'Reviews', icon: Star, hint: 'Approve customer reviews before they show' },
   { id: 'products', title: 'Products', icon: Package, hint: 'Photos, prices and stock' },
+  { id: 'listing', title: 'Listing quality', icon: ListChecks, hint: 'What each product still needs to rank higher' },
   { id: 'catalog', title: 'Categories', icon: Layers, hint: 'Add or remove categories, sub-categories and occasions' },
   { id: 'hero', title: 'Home banner', icon: ImageIcon, hint: 'Hero photos from Cloudinary' },
   { id: 'coupons', title: 'Coupons', icon: Tag, hint: 'Discount codes' },
@@ -85,6 +87,7 @@ export function AdminPage({ onNavigate }: { onNavigate: (page: 'storefront') => 
         {tab === 'returns' && <ReturnsPanel />}
         {tab === 'reviews' && <ReviewsPanel />}
         {tab === 'products' && <ProductsAdmin />}
+        {tab === 'listing' && <ListingQualityPanel />}
         {tab === 'catalog' && <CatalogPanel />}
         {tab === 'hero' && <HeroMediaManager />}
         {tab === 'coupons' && <CouponsPanel />}
