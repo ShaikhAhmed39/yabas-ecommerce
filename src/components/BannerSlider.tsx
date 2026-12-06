@@ -1,6 +1,6 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
-import { safeLink, type Banner } from '@/lib/banners';
+import { optimizeMedia, safeLink, type Banner } from '@/lib/banners';
 
 /** Full-width clickable banners. Every slide is one link; the picture already carries the words and the button.
  *  Slides share one grid cell so the box is as tall as the tallest picture and nothing jumps. */
@@ -8,6 +8,9 @@ export function BannerSlider({ banners }: { banners: Banner[] }) {
   const [active, setActive] = useState(0);
   const [paused, setPaused] = useState(false);
   const touchX = useRef<number | null>(null);
+  const [raw, setRaw] = useState<Record<string, true>>({}); // media whose optimised link failed: use the original
+  const pick = (u: string, kind: 'image' | 'video', w?: number) => (raw[u] ? u : optimizeMedia(u, kind, w));
+  const failed = (u: string) => setRaw((r) => (r[u] ? r : { ...r, [u]: true }));
   const n = banners.length;
   const cur = active < n ? active : 0;
   const reduced = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -41,12 +44,12 @@ export function BannerSlider({ banners }: { banners: Banner[] }) {
               aria-hidden={!on} tabIndex={on ? 0 : -1}
               className={`col-start-1 row-start-1 block transition-opacity duration-700 ${on ? 'opacity-100' : 'pointer-events-none opacity-0'}`}>
               {b.video_url && on && playVideo ? (
-                <video src={b.video_url} poster={b.desktop_url} autoPlay muted loop playsInline preload="metadata" aria-label={b.alt || 'Shop now'}
+                <video src={pick(b.video_url, 'video')} onError={() => failed(b.video_url as string)} poster={pick(b.desktop_url, 'image')} autoPlay muted loop playsInline preload="metadata" aria-label={b.alt || 'Shop now'}
                   className="block h-auto w-full object-cover md:max-h-[calc(100svh-150px)] md:min-h-[360px]" />
               ) : (
               <picture>
-                {b.mobile_url && <source media="(max-width: 767px)" srcSet={b.mobile_url} />}
-                <img src={b.desktop_url} alt={b.alt || 'Shop now'} decoding="async"
+                {b.mobile_url && <source media="(max-width: 767px)" srcSet={pick(b.mobile_url, 'image', 1080)} />}
+                <img src={pick(b.desktop_url, 'image')} onError={() => { failed(b.desktop_url); if (b.mobile_url) failed(b.mobile_url); }} alt={b.alt || 'Shop now'} decoding="async"
                   {...{ fetchpriority: i === 0 ? 'high' : 'auto' }} loading={i === 0 ? 'eager' : 'lazy'}
                   className="block h-auto w-full object-cover md:max-h-[calc(100svh-150px)] md:min-h-[360px]" />
               </picture>

@@ -20,3 +20,11 @@ export function readBannerCache(): Banner[] {
 export function writeBannerCache(list: Banner[]) {
   try { window.localStorage.setItem(KEY, JSON.stringify(list.slice(0, 8))); } catch { /* storage blocked: fine */ }
 }
+
+/** Cloudinary squeezes pictures and videos while delivering them (right format, right quality, never wider than needed).
+ *  Links that are not Cloudinary are returned unchanged. The caller falls back to the original link if this one fails. */
+export function optimizeMedia(url: string, kind: 'image' | 'video', width = kind === 'video' ? 1280 : 1920): string {
+  const m = url.match(/^(https:\/\/res\.cloudinary\.com\/[^/]+\/(?:image|video)\/upload\/)(.+)$/);
+  if (!m || /^(?:[a-z]+_[^/,]+,?)+\//.test(m[2]) && /(?:^|,)(?:f_|q_)auto/.test(m[2])) return url;
+  return `${m[1]}f_auto,q_auto,w_${width},c_limit/${m[2]}`;
+}

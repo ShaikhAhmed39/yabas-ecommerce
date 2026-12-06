@@ -5,7 +5,8 @@ import { shopHref } from '@/lib/router';
 
 import { PLACEHOLDER_IMG } from '@/utils/images';
 import { BannerSlider } from '@/components/BannerSlider';
-import { readBannerCache, writeBannerCache, type Banner } from '@/lib/banners';
+import { optimizeMedia, readBannerCache, writeBannerCache, type Banner } from '@/lib/banners';
+import { useStoreConfig } from '@/lib/storeConfig';
 
 /** Only the shop's OWN photos are ever shown. No stock photo, no placeholder website.
  *  The last banner photos and a few featured products are remembered on the device, so a returning visitor
@@ -29,14 +30,15 @@ type PublishedHeroSettings = {
 
 /** Editorial hero: centred italic headline over a champagne wash, with the photos inside a hairline-gold arch.
  *  Photos or video come from Admin > Home banner (Cloudinary), exactly as before. */
-function ClassicHero() {
-  const [images, setImages] = useState<string[]>(() => { const saved = readList(CACHE_KEY); return saved.length ? saved : readList(FALLBACK_KEY).length ? readList(FALLBACK_KEY) : [PLACEHOLDER_IMG]; });
+function ClassicHero({ feed }: { feed?: { images: string[]; video: string } }) {
+  const [images, setImages] = useState<string[]>(() => { if (feed?.images.length) return feed.images; const saved = readList(CACHE_KEY); return saved.length ? saved : readList(FALLBACK_KEY).length ? readList(FALLBACK_KEY) : [PLACEHOLDER_IMG]; });
   const [active, setActive] = useState(0);
-  const [video, setVideo] = useState('');
+  const [video, setVideo] = useState(feed?.video ?? '');
   const [paused, setPaused] = useState(false);
   const touchX = useRef<number | null>(null);
 
   useEffect(() => {
+    if (feed) return; // the owner's banner list supplies the photos / video
     let cancelled = false;
     void (async () => {
       const { data, error } = await supabase
@@ -59,7 +61,7 @@ function ClassicHero() {
       else if (own.length) setImages(own);
     })();
     return () => { cancelled = true; };
-  }, []);
+  }, [feed]);
 
   useEffect(() => {
     if (video || images.length < 2 || paused) return;
@@ -158,5 +160,12 @@ export function Hero() {
     })();
     return () => { cancelled = true; };
   }, []);
-  return banners.length ? <BannerSlider banners={banners} /> : <ClassicHero />;
+  const { config } = useStoreConfig();
+  if (!banners.length) return <ClassicHero />;
+  if (config.hero_style === 'classic') {
+    const video = banners.find((b) => b.video_url)?.video_url ?? '';
+    const images = banners.map((b) => optimizeMedia(b.desktop_url, 'image', 1200));
+    return <ClassicHero key={images.join('|') + video} feed={{ images, video: video ? optimizeMedia(video, 'video') : '' }} />;
+  }
+  return <BannerSlider banners={banners} />;
 }
