@@ -11,6 +11,9 @@ export function BannerSlider({ banners }: { banners: Banner[] }) {
   const n = banners.length;
   const cur = active < n ? active : 0;
   const reduced = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  // video only when the visitor has not asked for less motion or data saving
+  const saveData = typeof navigator !== 'undefined' && Boolean((navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData);
+  const playVideo = !reduced && !saveData;
 
   useEffect(() => {
     if (n < 2 || paused || reduced) return;
@@ -37,12 +40,17 @@ export function BannerSlider({ banners }: { banners: Banner[] }) {
             <a key={b.id} href={safeLink(b.link_url)} aria-roledescription="slide" aria-label={`${i + 1} of ${n}: ${b.alt || 'Shop now'}`}
               aria-hidden={!on} tabIndex={on ? 0 : -1}
               className={`col-start-1 row-start-1 block transition-opacity duration-700 ${on ? 'opacity-100' : 'pointer-events-none opacity-0'}`}>
+              {b.video_url && on && playVideo ? (
+                <video src={b.video_url} poster={b.desktop_url} autoPlay muted loop playsInline preload="metadata" aria-label={b.alt || 'Shop now'}
+                  className="block h-auto w-full object-cover md:max-h-[calc(100svh-150px)] md:min-h-[360px]" />
+              ) : (
               <picture>
                 {b.mobile_url && <source media="(max-width: 767px)" srcSet={b.mobile_url} />}
                 <img src={b.desktop_url} alt={b.alt || 'Shop now'} decoding="async"
                   {...{ fetchpriority: i === 0 ? 'high' : 'auto' }} loading={i === 0 ? 'eager' : 'lazy'}
                   className="block h-auto w-full object-cover md:max-h-[calc(100svh-150px)] md:min-h-[360px]" />
               </picture>
+              )}
             </a>
           );
         })}
