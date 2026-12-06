@@ -4,6 +4,8 @@ import { supabase } from '@/lib/supabase';
 import { shopHref } from '@/lib/router';
 
 import { PLACEHOLDER_IMG } from '@/utils/images';
+import { BannerSlider } from '@/components/BannerSlider';
+import { readBannerCache, writeBannerCache, type Banner } from '@/lib/banners';
 
 /** Only the shop's OWN photos are ever shown. No stock photo, no placeholder website.
  *  The last banner photos and a few featured products are remembered on the device, so a returning visitor
@@ -27,7 +29,7 @@ type PublishedHeroSettings = {
 
 /** Editorial hero: centred italic headline over a champagne wash, with the photos inside a hairline-gold arch.
  *  Photos or video come from Admin > Home banner (Cloudinary), exactly as before. */
-export function Hero() {
+function ClassicHero() {
   const [images, setImages] = useState<string[]>(() => { const saved = readList(CACHE_KEY); return saved.length ? saved : readList(FALLBACK_KEY).length ? readList(FALLBACK_KEY) : [PLACEHOLDER_IMG]; });
   const [active, setActive] = useState(0);
   const [video, setVideo] = useState('');
@@ -138,4 +140,22 @@ export function Hero() {
       </div>
     </section>
   );
+}
+
+/** Home hero: the owner's clickable banners when there are any, otherwise the original editorial hero. */
+export function Hero() {
+  const [banners, setBanners] = useState<Banner[]>(() => readBannerCache());
+  useEffect(() => {
+    let cancelled = false;
+    void (async () => {
+      const { data, error } = await supabase.from('hero_banners')
+        .select('id,sort_order,active,desktop_url,mobile_url,alt,link_url').eq('active', true)
+        .order('sort_order').order('created_at').limit(8);
+      if (cancelled || error) return; // table missing or offline: keep what we have
+      const list = (data ?? []) as Banner[];
+      writeBannerCache(list); setBanners(list);
+    })();
+    return () => { cancelled = true; };
+  }, []);
+  return banners.length ? <BannerSlider banners={banners} /> : <ClassicHero />;
 }
