@@ -28,6 +28,8 @@ interface AuthContextValue {
   sendPasswordReset: (email: string, captchaToken?: string) => Promise<AuthResult>;
   updatePassword: (password: string) => Promise<AuthResult>;
   signOut: () => Promise<void>;
+  /** Opens Google's own sign-in page, then returns the visitor to the page they were on. */
+  signInWithGoogle: () => Promise<AuthResult>;
 }
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
@@ -131,6 +133,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return { error: error?.message ?? null };
   };
 
+  const signInWithGoogle = async (): Promise<AuthResult> => {
+    const { error } = await supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: window.location.href } });
+    return { error: error?.message ?? null };
+  };
+
   const signOut = async () => {
     await supabase.auth.signOut();
   };
@@ -141,7 +148,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         session, user, isAdmin, recovering, ensureSession,
         isGuest: Boolean(user?.is_anonymous),
         loading: sessionLoading || adminLoading,
-        signIn, signUp, sendPasswordReset, updatePassword, signOut,
+        signIn, signUp, sendPasswordReset, updatePassword, signOut, signInWithGoogle,
       }}
     >
       {children}
