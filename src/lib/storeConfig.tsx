@@ -9,7 +9,7 @@ export type StoreConfig = Partial<Record<
   | 'grievance_name' | 'grievance_email' | 'grievance_phone' | 'gstin' | 'website_url' | 'map_url'
   | 'instagram_url' | 'facebook_url' | 'processing_time' | 'delivery_estimate' | 'return_shipping_rule'
   | 'policy_effective_date' | 'shipping_fee' | 'free_shipping_threshold' | 'gift_wrap_fee'
-  | 'scratch_enabled' | 'scratch_min_order' | 'store_pickup_enabled' | 'strip_items' | 'strip_scroll',
+  | 'scratch_enabled' | 'scratch_min_order' | 'store_pickup_enabled' | 'strip_items' | 'strip_scroll' | 'hero_style',
   string
 >>;
 

@@ -7,15 +7,28 @@ import { collectionHref, productHref } from '@/lib/router';
 import { uploadBannerImage, uploadBannerVideo } from '@/utils/bannerUpload';
 import { Card, Field, Notice, btnDanger, btnGhost, btnPrimary, inputCls } from '@/components/admin/AdminUI';
 import type { Banner } from '@/lib/banners';
+import { useStoreConfig } from '@/lib/storeConfig';
 
-/** Resize to at most `maxW` wide and encode as WebP, keeping the picture's own shape (no padding, no crop). */
-async function toWebp(file: File, maxW = 2200): Promise<Blob> {
+const TARGET_BYTES = 350 * 1024;
+
+/** Same idea as product photos: shrink and re-encode as WebP until it is about 350 KB, keeping the picture's own shape. */
+async function toWebp(file: File, maxW = 1920): Promise<Blob> {
   const bmp = await createImageBitmap(file);
-  const scale = Math.min(1, maxW / bmp.width);
-  const c = document.createElement('canvas');
-  c.width = Math.round(bmp.width * scale); c.height = Math.round(bmp.height * scale);
-  c.getContext('2d')!.drawImage(bmp, 0, 0, c.width, c.height);
-  return new Promise((res, rej) => c.toBlob((b) => (b ? res(b) : rej(new Error('Could not read that picture.'))), 'image/webp', 0.88));
+  let width = Math.min(bmp.width, maxW);
+  let best: Blob | null = null;
+  for (let round = 0; round < 4; round++) {
+    const c = document.createElement('canvas');
+    c.width = Math.round(width); c.height = Math.round((bmp.height * width) / bmp.width);
+    c.getContext('2d')!.drawImage(bmp, 0, 0, c.width, c.height);
+    for (let q = 0.88; q >= 0.5; q -= 0.06) {
+      const blob: Blob | null = await new Promise((res) => c.toBlob(res, 'image/webp', q));
+      if (!blob) throw new Error('Could not read that picture.');
+      best = blob;
+      if (blob.size <= TARGET_BYTES) return blob;
+    }
+    width *= 0.85; // still too heavy at the lowest quality: make it a little smaller and try again
+  }
+  return best as Blob;
 }
 
 async function uploadBanner(file: File): Promise<string> {
@@ -28,6 +41,14 @@ async function uploadBanner(file: File): Promise<string> {
 interface LinkChoice { label: string; value: string }
 
 export function BannersPanel() {
+  const { config, refresh } = useStoreConfig();
+  const style = config.hero_style === 'classic' ? 'classic' : 'banners';
+  const setStyle = async (v: 'banners' | 'classic') => {
+    setErr(null); setOkMsg(null);
+    const { error } = await supabase.rpc('admin_set_store_config', { p_values: { hero_style: v } });
+    if (error) return setErr(/unknown setting/.test(error.message) ? 'This choice is not switched on yet. Ask Claude to switch it on.' : errorMessage(error));
+    await refresh(); setOkMsg('Saved. Your home page now uses this look.');
+  };
   const [rows, setRows] = useState<Banner[] | null>(null);
   const [links, setLinks] = useState<LinkChoice[]>([{ label: 'Shop: all jewellery', value: '/shop' }]);
   const [err, setErr] = useState<string | null>(null);
@@ -65,7 +86,7 @@ export function BannersPanel() {
     if (kind === 'video') {
       if (!clip) return setErr('Choose the video first.');
       if (!['video/mp4', 'video/webm'].includes(clip.type)) return setErr('Use an MP4 or WebM video.');
-      if (clip.size > 30 * 1024 * 1024) return setErr('Keep the video under 30 MB. A short clip of 5 to 10 seconds is best.');
+      if (clip.size > 20 * 1024 * 1024) return setErr('Keep the video under 20 MB. A short clip of 5 to 10 seconds is best. Cloudinary shrinks it further for visitors.');
     }
     if (!desktop) return setErr(kind === 'video' ? 'Choose the cover picture. It shows while the video loads.' : 'Choose the computer (wide) picture first.');
     const target = link === '__custom' ? custom.trim() : link;
@@ -117,13 +138,21 @@ export function BannersPanel() {
         <p className="mt-2 text-sm leading-6 text-ink/75">Make each picture in Canva or Gemini with the words and a Shop now button on it. Sizes: computer 1920 × 800 px, phone 1080 × 1350 px. With no banners here, the site shows its original hero.</p>
       </Card>
 
+      <Card title="Which look do you want?">
+        <div className="grid gap-2 sm:grid-cols-2" role="group" aria-label="Home page look">
+          <button type="button" onClick={() => void setStyle('banners')} aria-pressed={style === 'banners'} className={`rounded-lg border p-3 text-left text-sm ${style === 'banners' ? 'border-onyx-300 bg-cream-200' : 'border-cream-400 bg-white'}`}><b className="block">Clickable banners</b><span className="text-ink/70">Full-width pictures or videos. Tap one and it opens a page.</span></button>
+          <button type="button" onClick={() => void setStyle('classic')} aria-pressed={style === 'classic'} className={`rounded-lg border p-3 text-left text-sm ${style === 'classic' ? 'border-onyx-300 bg-cream-200' : 'border-cream-400 bg-white'}`}><b className="block">Classic hero</b><span className="text-ink/70">Your words on the left and the pictures (or first video) in an arch on the right.</span></button>
+        </div>
+        <p className="mt-2 text-sm text-ink/70">Both looks use the list below, so you never upload twice.</p>
+      </Card>
+
       <Card title="Add to the home page">
         <div className="mb-3 grid grid-cols-2 gap-2" role="group" aria-label="What do you want to add?">
           <button type="button" onClick={() => setKind('picture')} aria-pressed={kind === 'picture'} className={kind === 'picture' ? btnPrimary : btnGhost}><ImagePlus className="h-4 w-4" />Add picture</button>
           <button type="button" onClick={() => setKind('video')} aria-pressed={kind === 'video'} className={kind === 'video' ? btnPrimary : btnGhost}><Video className="h-4 w-4" />Add video</button>
         </div>
         <form onSubmit={add} className="space-y-3">
-          {kind === 'video' && <Field label="Video" hint="MP4 or WebM, 5 to 10 seconds, under 30 MB. It plays silently on a loop."><input data-banner-file type="file" accept="video/mp4,video/webm" onChange={(e) => setClip(e.target.files?.[0] ?? null)} className={inputCls + ' py-2'} /></Field>}
+          {kind === 'video' && <Field label="Video" hint="MP4 or WebM, 5 to 10 seconds, under 20 MB. It plays silently on a loop."><input data-banner-file type="file" accept="video/mp4,video/webm" onChange={(e) => setClip(e.target.files?.[0] ?? null)} className={inputCls + ' py-2'} /></Field>}
           <Field label={kind === 'video' ? 'Cover picture (wide)' : 'Computer picture (wide)'} hint={kind === 'video' ? 'Shown while the video loads, and to people who turn animations off.' : undefined}><input data-banner-file type="file" accept="image/jpeg,image/png,image/webp" onChange={(e) => setDesktop(e.target.files?.[0] ?? null)} className={inputCls + ' py-2'} /></Field>
           <Field label="Phone picture (tall)" hint="Optional. Without it phones show the wide picture."><input data-banner-file type="file" accept="image/jpeg,image/png,image/webp" onChange={(e) => setMobile(e.target.files?.[0] ?? null)} className={inputCls + ' py-2'} /></Field>
           <Field label="Describe it" hint="For people who cannot see it, and for Google."><input value={alt} onChange={(e) => setAlt(e.target.value)} maxLength={200} className={inputCls} placeholder="Bridal necklaces with teardrop stones" /></Field>
