@@ -25,8 +25,7 @@ const SECTIONS = [
   { id: 'products', title: 'Products', icon: Package, hint: 'Photos, prices and stock' },
   { id: 'listing', title: 'Listing quality', icon: ListChecks, hint: 'What each product still needs to rank higher' },
   { id: 'catalog', title: 'Categories', icon: Layers, hint: 'Add or remove categories, sub-categories and occasions' },
-  { id: 'banners', title: 'Clickable banners', icon: ImageIcon, hint: 'Big pictures on the home page that open a page when tapped' },
-  { id: 'hero', title: 'Home banner', icon: ImageIcon, hint: 'Hero photos from Cloudinary' },
+  { id: 'hero', title: 'Home banner', icon: ImageIcon, hint: 'Clickable banners, or hero photos and video' },
   { id: 'coupons', title: 'Coupons', icon: Tag, hint: 'Discount codes' },
   { id: 'scratch', title: 'Scratch cards', icon: Gift, hint: 'Rewards after purchase' },
   { id: 'reports', title: 'PDF reports', icon: FileText, hint: 'Everything in one PDF' },
@@ -91,8 +90,16 @@ export function AdminPage({ onNavigate }: { onNavigate: (page: 'storefront') => 
         {tab === 'products' && <ProductsAdmin />}
         {tab === 'listing' && <ListingQualityPanel />}
         {tab === 'catalog' && <CatalogPanel />}
-        {tab === 'banners' && <BannersPanel />}
-        {tab === 'hero' && <HeroMediaManager />}
+        {tab === 'hero' && (
+          <div className="space-y-8">
+            <BannersPanel />
+            <section aria-labelledby="classic-hero" className="border-t border-cream-400 pt-6">
+              <h2 id="classic-hero" className="mb-1 font-display text-xl">Hero photos or video</h2>
+              <p className="mb-4 text-sm text-ink/70">Shown on the home page only when there are no clickable banners above.</p>
+              <HeroMediaManager />
+            </section>
+          </div>
+        )}
         {tab === 'coupons' && <CouponsPanel />}
         {tab === 'scratch' && <ScratchPanel />}
         {tab === 'reports' && <ReportsPanel />}

@@ -4,7 +4,7 @@ import { JewelLoader } from '@/components/JewelLoader';
 import { supabase } from '@/lib/supabase';
 import { errorMessage } from '@/lib/api';
 import { collectionHref, productHref } from '@/lib/router';
-import { uploadToR2 } from '@/utils/r2Upload';
+import { uploadBannerImage } from '@/utils/bannerUpload';
 import { Card, Field, Notice, btnDanger, btnGhost, btnPrimary, inputCls } from '@/components/admin/AdminUI';
 import type { Banner } from '@/lib/banners';
 
@@ -22,12 +22,7 @@ async function uploadBanner(file: File): Promise<string> {
   if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) throw new Error('Use a JPG, PNG or WebP picture.');
   if (file.size > 25 * 1024 * 1024) throw new Error('That picture is larger than 25 MB.');
   const blob = await toWebp(file);
-  const asFile = new File([blob], 'banner.webp', { type: 'image/webp' });
-  try { const [u] = await uploadToR2([asFile]); if (u) return u; } catch { /* fall through to Supabase Storage */ }
-  const path = `banner-${Date.now()}-${Math.random().toString(36).slice(2, 8)}.webp`;
-  const { error } = await supabase.storage.from('product-images').upload(path, blob, { contentType: 'image/webp', upsert: false });
-  if (error) throw error;
-  return supabase.storage.from('product-images').getPublicUrl(path).data.publicUrl;
+  return uploadBannerImage(new File([blob], 'banner.webp', { type: 'image/webp' }));
 }
 
 interface LinkChoice { label: string; value: string }
@@ -109,8 +104,8 @@ export function BannersPanel() {
     <div className="space-y-4">
       {err && <Notice kind="error">{err}</Notice>}
       {okMsg && <Notice kind="ok">{okMsg}</Notice>}
-      <Card title="Clickable home banners">
-        <p className="text-sm leading-6 text-ink/75">These are the big pictures at the top of your home page. Each one opens the page you choose when a customer taps it. Make each picture in Canva or Gemini with the words and a Shop now button already on it. With no banners here, the home page shows the original hero.</p>
+      <Card title="Clickable banners (pictures that open a page)">
+        <p className="text-sm leading-6 text-ink/75">These are the big pictures at the top of your home page. Each one opens the page you choose when a customer taps it. Make each picture in Canva or Gemini with the words and a Shop now button already on it. While you have even one banner here, the home page shows only these. With none (or all hidden), it shows the photos or video from the section below.</p>
         <p className="mt-2 text-sm leading-6 text-ink/75">Sizes that work well: computer 1920 × 800 px, phone 1080 × 1350 px. Keep the words away from the edges.</p>
       </Card>
 
