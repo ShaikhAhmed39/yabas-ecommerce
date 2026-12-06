@@ -14,6 +14,7 @@ import { CatalogPanel } from '@/components/admin/CatalogPanel';
 import { GoldRatePanel } from '@/components/admin/GoldRatePanel';
 import { HealthPanel } from '@/components/admin/HealthPanel';
 import { ReviewsPanel } from '@/components/admin/ReviewsPanel';
+import { BannersPanel } from '@/components/admin/BannersPanel';
 import { ListingQualityPanel } from '@/components/admin/ListingQualityPanel';
 
 const SECTIONS = [
@@ -24,6 +25,7 @@ const SECTIONS = [
   { id: 'products', title: 'Products', icon: Package, hint: 'Photos, prices and stock' },
   { id: 'listing', title: 'Listing quality', icon: ListChecks, hint: 'What each product still needs to rank higher' },
   { id: 'catalog', title: 'Categories', icon: Layers, hint: 'Add or remove categories, sub-categories and occasions' },
+  { id: 'banners', title: 'Clickable banners', icon: ImageIcon, hint: 'Big pictures on the home page that open a page when tapped' },
   { id: 'hero', title: 'Home banner', icon: ImageIcon, hint: 'Hero photos from Cloudinary' },
   { id: 'coupons', title: 'Coupons', icon: Tag, hint: 'Discount codes' },
   { id: 'scratch', title: 'Scratch cards', icon: Gift, hint: 'Rewards after purchase' },
@@ -89,6 +91,7 @@ export function AdminPage({ onNavigate }: { onNavigate: (page: 'storefront') => 
         {tab === 'products' && <ProductsAdmin />}
         {tab === 'listing' && <ListingQualityPanel />}
         {tab === 'catalog' && <CatalogPanel />}
+        {tab === 'banners' && <BannersPanel />}
         {tab === 'hero' && <HeroMediaManager />}
         {tab === 'coupons' && <CouponsPanel />}
         {tab === 'scratch' && <ScratchPanel />}
