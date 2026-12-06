@@ -1,6 +1,6 @@
 export interface Banner {
   id: string; sort_order: number; active: boolean;
-  desktop_url: string; mobile_url: string | null; alt: string; link_url: string;
+  desktop_url: string; mobile_url: string | null; video_url?: string | null; alt: string; link_url: string;
 }
 
 const KEY = 'yabas:banners:v1';

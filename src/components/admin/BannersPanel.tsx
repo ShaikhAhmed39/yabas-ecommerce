@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useState } from 'react';
-import { ArrowDown, ArrowUp, Eye, EyeOff, Trash2 } from 'lucide-react';
+import { ArrowDown, ArrowUp, Eye, EyeOff, ImagePlus, Trash2, Video } from 'lucide-react';
 import { JewelLoader } from '@/components/JewelLoader';
 import { supabase } from '@/lib/supabase';
 import { errorMessage } from '@/lib/api';
 import { collectionHref, productHref } from '@/lib/router';
-import { uploadBannerImage } from '@/utils/bannerUpload';
+import { uploadBannerImage, uploadBannerVideo } from '@/utils/bannerUpload';
 import { Card, Field, Notice, btnDanger, btnGhost, btnPrimary, inputCls } from '@/components/admin/AdminUI';
 import type { Banner } from '@/lib/banners';
 
@@ -33,6 +33,8 @@ export function BannersPanel() {
   const [err, setErr] = useState<string | null>(null);
   const [okMsg, setOkMsg] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [kind, setKind] = useState<'picture' | 'video'>('picture');
+  const [clip, setClip] = useState<File | null>(null);
   const [desktop, setDesktop] = useState<File | null>(null);
   const [mobile, setMobile] = useState<File | null>(null);
   const [alt, setAlt] = useState('');
@@ -60,7 +62,12 @@ export function BannersPanel() {
 
   const add = async (e: React.FormEvent) => {
     e.preventDefault(); setErr(null); setOkMsg(null);
-    if (!desktop) return setErr('Choose the computer (wide) picture first.');
+    if (kind === 'video') {
+      if (!clip) return setErr('Choose the video first.');
+      if (!['video/mp4', 'video/webm'].includes(clip.type)) return setErr('Use an MP4 or WebM video.');
+      if (clip.size > 30 * 1024 * 1024) return setErr('Keep the video under 30 MB. A short clip of 5 to 10 seconds is best.');
+    }
+    if (!desktop) return setErr(kind === 'video' ? 'Choose the cover picture. It shows while the video loads.' : 'Choose the computer (wide) picture first.');
     const target = link === '__custom' ? custom.trim() : link;
     if (!/^\/(?!\/)|^https:\/\//.test(target)) return setErr('The link must start with / (a page on your shop) or https://');
     if (alt.trim().length < 5) return setErr('Describe the picture in a few words, for example: Bridal necklaces with teardrop stones.');
@@ -68,11 +75,12 @@ export function BannersPanel() {
     try {
       const d = await uploadBanner(desktop);
       const m = mobile ? await uploadBanner(mobile) : null;
+      const v = kind === 'video' && clip ? await uploadBannerVideo(clip) : null;
       const order = (rows ?? []).reduce((a, r) => Math.max(a, r.sort_order), 0) + 1;
-      const { error } = await supabase.from('hero_banners').insert({ desktop_url: d, mobile_url: m, alt: alt.trim(), link_url: target, sort_order: order, active: true });
+      const { error } = await supabase.from('hero_banners').insert({ desktop_url: d, mobile_url: m, ...(v ? { video_url: v } : {}), alt: alt.trim(), link_url: target, sort_order: order, active: true });
       if (error) throw error;
-      setDesktop(null); setMobile(null); setAlt(''); setOkMsg('Banner added. Open your home page to see it.');
-      (document.getElementById('banner-desktop') as HTMLInputElement | null)?.setAttribute('value', '');
+      setDesktop(null); setMobile(null); setClip(null); setAlt(''); setOkMsg('Banner added. Open your home page to see it.');
+      document.querySelectorAll<HTMLInputElement>('input[data-banner-file]').forEach((i) => { i.value = ''; });
       await load();
     } catch (e2) { setErr(errorMessage(e2, 'Could not add the banner.')); }
     finally { setBusy(false); }
@@ -104,16 +112,21 @@ export function BannersPanel() {
     <div className="space-y-4">
       {err && <Notice kind="error">{err}</Notice>}
       {okMsg && <Notice kind="ok">{okMsg}</Notice>}
-      <Card title="Clickable banners (pictures that open a page)">
-        <p className="text-sm leading-6 text-ink/75">These are the big pictures at the top of your home page. Each one opens the page you choose when a customer taps it. Make each picture in Canva or Gemini with the words and a Shop now button already on it. While you have even one banner here, the home page shows only these. With none (or all hidden), it shows the photos or video from the section below.</p>
-        <p className="mt-2 text-sm leading-6 text-ink/75">Sizes that work well: computer 1920 × 800 px, phone 1080 × 1350 px. Keep the words away from the edges.</p>
+      <Card title="Home banners">
+        <p className="text-sm leading-6 text-ink/75">These are the big pictures and videos at the top of your home page. Tap one on the site and it opens the page you chose here. Changes show on the site straight away. There is no save or publish step.</p>
+        <p className="mt-2 text-sm leading-6 text-ink/75">Make each picture in Canva or Gemini with the words and a Shop now button on it. Sizes: computer 1920 × 800 px, phone 1080 × 1350 px. With no banners here, the site shows its original hero.</p>
       </Card>
 
-      <Card title="Add a banner">
+      <Card title="Add to the home page">
+        <div className="mb-3 grid grid-cols-2 gap-2" role="group" aria-label="What do you want to add?">
+          <button type="button" onClick={() => setKind('picture')} aria-pressed={kind === 'picture'} className={kind === 'picture' ? btnPrimary : btnGhost}><ImagePlus className="h-4 w-4" />Add picture</button>
+          <button type="button" onClick={() => setKind('video')} aria-pressed={kind === 'video'} className={kind === 'video' ? btnPrimary : btnGhost}><Video className="h-4 w-4" />Add video</button>
+        </div>
         <form onSubmit={add} className="space-y-3">
-          <Field label="Computer picture (wide)"><input id="banner-desktop" type="file" accept="image/jpeg,image/png,image/webp" onChange={(e) => setDesktop(e.target.files?.[0] ?? null)} className={inputCls + ' py-2'} /></Field>
-          <Field label="Phone picture (tall)" hint="Optional. Without it phones show the computer picture."><input type="file" accept="image/jpeg,image/png,image/webp" onChange={(e) => setMobile(e.target.files?.[0] ?? null)} className={inputCls + ' py-2'} /></Field>
-          <Field label="Describe the picture" hint="For people who cannot see it, and for Google."><input value={alt} onChange={(e) => setAlt(e.target.value)} maxLength={200} className={inputCls} placeholder="Bridal necklaces with teardrop stones" /></Field>
+          {kind === 'video' && <Field label="Video" hint="MP4 or WebM, 5 to 10 seconds, under 30 MB. It plays silently on a loop."><input data-banner-file type="file" accept="video/mp4,video/webm" onChange={(e) => setClip(e.target.files?.[0] ?? null)} className={inputCls + ' py-2'} /></Field>}
+          <Field label={kind === 'video' ? 'Cover picture (wide)' : 'Computer picture (wide)'} hint={kind === 'video' ? 'Shown while the video loads, and to people who turn animations off.' : undefined}><input data-banner-file type="file" accept="image/jpeg,image/png,image/webp" onChange={(e) => setDesktop(e.target.files?.[0] ?? null)} className={inputCls + ' py-2'} /></Field>
+          <Field label="Phone picture (tall)" hint="Optional. Without it phones show the wide picture."><input data-banner-file type="file" accept="image/jpeg,image/png,image/webp" onChange={(e) => setMobile(e.target.files?.[0] ?? null)} className={inputCls + ' py-2'} /></Field>
+          <Field label="Describe it" hint="For people who cannot see it, and for Google."><input value={alt} onChange={(e) => setAlt(e.target.value)} maxLength={200} className={inputCls} placeholder="Bridal necklaces with teardrop stones" /></Field>
           <Field label="Where should it open?">
             <select value={link} onChange={(e) => setLink(e.target.value)} className={inputCls}>
               {links.map((l) => <option key={l.value} value={l.value}>{l.label}</option>)}
@@ -121,7 +134,7 @@ export function BannersPanel() {
             </select>
           </Field>
           {link === '__custom' && <Field label="Link" hint="Starts with / for a page on your shop, for example /collections/necklace"><input value={custom} onChange={(e) => setCustom(e.target.value)} className={inputCls} /></Field>}
-          <button type="submit" disabled={busy} className={btnPrimary}>{busy ? 'Uploading…' : 'Add banner'}</button>
+          <button type="submit" disabled={busy} className={btnPrimary}>{busy ? 'Uploading… please wait' : kind === 'video' ? 'Add video to home page' : 'Add picture to home page'}</button>
         </form>
       </Card>
 
@@ -130,7 +143,7 @@ export function BannersPanel() {
           <div className="flex flex-col gap-3 sm:flex-row">
             <img src={b.desktop_url} alt={b.alt} className="h-28 w-full rounded-lg object-cover sm:w-56" loading="lazy" />
             <div className="min-w-0 flex-1 space-y-2">
-              <p className="text-[15px] font-medium">{i + 1}. {b.alt || 'Banner'}{!b.active && <span className="ml-2 rounded bg-cream-300 px-2 py-0.5 text-xs">Hidden</span>}</p>
+              <p className="text-[15px] font-medium">{i + 1}. {b.alt || 'Banner'}{b.video_url && <span className="ml-2 rounded bg-cream-300 px-2 py-0.5 text-xs">Video</span>}{!b.active && <span className="ml-2 rounded bg-cream-300 px-2 py-0.5 text-xs">Hidden</span>}</p>
               <select value={links.some((l) => l.value === b.link_url) ? b.link_url : '__keep'} onChange={(e) => e.target.value !== '__keep' && void patch(b.id, { link_url: e.target.value })} className={inputCls} aria-label="Where this banner opens">
                 {!links.some((l) => l.value === b.link_url) && <option value="__keep">{b.link_url}</option>}
                 {links.map((l) => <option key={l.value} value={l.value}>{l.label}</option>)}

@@ -148,11 +148,12 @@ export function Hero() {
   useEffect(() => {
     let cancelled = false;
     void (async () => {
-      const { data, error } = await supabase.from('hero_banners')
-        .select('id,sort_order,active,desktop_url,mobile_url,alt,link_url').eq('active', true)
-        .order('sort_order').order('created_at').limit(8);
+      const cols = (c: string) => supabase.from('hero_banners').select(c).eq('active', true).order('sort_order').order('created_at').limit(8);
+      let res = await cols('id,sort_order,active,desktop_url,mobile_url,video_url,alt,link_url');
+      if (res.error) res = await cols('id,sort_order,active,desktop_url,mobile_url,alt,link_url'); // video column not added yet
+      const { data, error } = res;
       if (cancelled || error) return; // table missing or offline: keep what we have
-      const list = (data ?? []) as Banner[];
+      const list = (data ?? []) as unknown as Banner[];
       writeBannerCache(list); setBanners(list);
     })();
     return () => { cancelled = true; };
