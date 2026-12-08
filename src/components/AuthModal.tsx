@@ -152,7 +152,7 @@ export function AuthModal({ open, onClose, title }: AuthModalProps) {
     : 'Pick a new password for your account.';
 
   const inputClass =
-    'w-full h-12 rounded-md border border-ink/25 bg-white pl-11 pr-4 text-[15px] text-ink placeholder:text-ink/45 focus:border-onyx-300 focus:outline-none focus:ring-2 focus:ring-gold-300/50 transition-colors';
+    'w-full h-12 rounded-md border border-ink/25 bg-white pl-11 pr-4 text-base text-ink placeholder:text-ink/45 focus:border-onyx-300 focus:outline-none focus:ring-2 focus:ring-gold-300/50 transition-colors';
   const labelClass = 'mb-1.5 block text-[13px] font-medium text-ink';
   const showTabs = !recovering && activeMode !== 'forgot';
 
@@ -160,14 +160,14 @@ export function AuthModal({ open, onClose, title }: AuthModalProps) {
     <div className="fixed inset-0 z-[120] flex items-end justify-center animate-fade-in sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-labelledby={`${uid}-title`}>
       <div className="absolute inset-0 bg-onyx-500/60 backdrop-blur-sm" onClick={recovering ? undefined : onClose} />
 
-      <div className="relative max-h-[94vh] w-full max-w-[440px] overflow-y-auto rounded-t-2xl bg-white shadow-medium animate-scale-in [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:rounded-2xl">
+      <div className="relative max-h-[92dvh] w-full max-w-[420px] overflow-y-auto rounded-t-2xl bg-white shadow-medium animate-scale-in [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:rounded-2xl">
         {!recovering && (
           <button onClick={onClose} aria-label="Close" className="absolute right-3 top-3 grid h-10 w-10 place-items-center rounded-full text-ink/70 hover:bg-black/5 hover:text-ink">
             <X className="h-5 w-5" />
           </button>
         )}
 
-        <div className="px-6 pb-6 pt-6 sm:px-8">
+        <div className="px-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-6 sm:px-8 sm:pb-8">
           <div className="mb-4 text-center">
             <img src="/yabas_logo.png" alt="" width={48} height={48} className="mx-auto mb-2 h-12 w-12 rounded-full object-cover ring-1 ring-cream-400" onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }} />
             <p className="font-display text-lg tracking-[0.16em] text-ink">YABA&apos;S</p>

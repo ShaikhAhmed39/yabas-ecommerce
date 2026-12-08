@@ -64,7 +64,7 @@ export function Footer() {
               {!config.support_phone && <li><a href={`tel:+91${SHOP_DEFAULTS.secondary_phone}`} className={`${link} flex min-h-9 items-center gap-3`}><Phone className="h-4 w-4 text-gold-300" aria-hidden />{SHOP_DEFAULTS.secondary_phone}</a></li>}
               {config.support_email && <li><a href={`mailto:${config.support_email}`} className={`${link} flex min-h-9 items-center gap-3 break-all`}><Mail className="h-4 w-4 text-gold-300" aria-hidden />{config.support_email}</a></li>}
               {config.support_hours && <li className="pl-7 text-sm text-cream-300/80">{config.support_hours}</li>}
-              {config.grievance_name && <li className="pl-7 text-sm text-cream-300/80">Grievance officer: {config.grievance_name}{(config.grievance_email || config.support_email) ? <> · <a href={`mailto:${config.grievance_email || config.support_email}`} className="underline underline-offset-2">{config.grievance_email || config.support_email}</a></> : null}{config.grievance_phone ? ` · ${config.grievance_phone}` : ''}</li>}
+              <li className="pl-7 text-sm text-cream-300/80"><a href={POLICY_LINKS.contact.href} className="underline underline-offset-2">Grievance officer and contact details</a></li>
             </ul>
           </div>
         </div>
