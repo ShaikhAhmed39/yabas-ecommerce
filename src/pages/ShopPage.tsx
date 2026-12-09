@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { SlidersHorizontal, X } from 'lucide-react';
 import { ProductCard } from '@/components/ProductCard';
+import { FilterSheet } from '@/components/FilterSheet';
+import { filterProducts, priceLabel, SORTS, type SortKey } from '@/lib/shopFilter';
 import { SkeletonCard } from '@/components/SkeletonCard';
 import { Section, SectionHead } from '@/components/ornaments';
 import { useProducts } from '@/context/ProductsContext';
@@ -9,31 +11,14 @@ import { useStoreConfig } from '@/lib/storeConfig';
 import { useSeo } from '@/lib/seo';
 import { breadcrumbSchema, collectionFaqs, collectionSchema, faqSchema } from '@/lib/schema';
 import { formatINR } from '@/utils/format';
-import type { Product } from '@/types';
-
-const SORTS = [
-  { v: 'new', l: 'Newest first' },
-  { v: 'low', l: 'Price: low to high' },
-  { v: 'high', l: 'Price: high to low' },
-  { v: 'off', l: 'Biggest discount' },
-] as const;
-const BANDS = [
-  { v: 'any', l: 'Any price', test: () => true },
-  { v: 'u500', l: 'Under ₹500', test: (p: Product) => p.selling_price < 500 },
-  { v: 'u1000', l: '₹500 – ₹1,000', test: (p: Product) => p.selling_price >= 500 && p.selling_price <= 1000 },
-  { v: 'u2000', l: '₹1,000 – ₹2,000', test: (p: Product) => p.selling_price > 1000 && p.selling_price <= 2000 },
-  { v: 'o2000', l: 'Above ₹2,000', test: (p: Product) => p.selling_price > 2000 },
-] as const;
-
-const haystack = (p: Product) =>
-  [p.title, p.category, p.sub_category, p.occasion_wear, p.material_type, p.polish_finish, p.description].join(' ').toLowerCase();
 
 const PAGE = 12; // pieces shown at first; "Show more" adds another 12
 
 export function ShopPage({ category: rawCategory, q }: { category: string; q: string }) {
   const { products, loading, error, refetch } = useProducts();
-  const [sort, setSort] = useState<(typeof SORTS)[number]['v']>('new');
-  const [band, setBand] = useState<(typeof BANDS)[number]['v']>('any');
+  const [sort, setSort] = useState<SortKey>('new');
+  const [minP, setMinP] = useState<number | null>(null);
+  const [maxP, setMaxP] = useState<number | null>(null);
   const [inStock, setInStock] = useState(false);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [shown, setShown] = useState(PAGE);
@@ -42,23 +27,10 @@ export function ShopPage({ category: rawCategory, q }: { category: string; q: st
   // the address holds a slug ("necklace"); find the real category name it stands for
   const category = useMemo(() => categories.find((c) => c !== 'All' && slugify(c) === slugify(rawCategory)) ?? 'All', [categories, rawCategory]);
 
-  const list = useMemo(() => {
-    const terms = q.toLowerCase().split(/\s+/).filter(Boolean);
-    const test = BANDS.find((b) => b.v === band)!.test;
-    const out = products.filter((p) =>
-      (category === 'All' || p.category === category) &&
-      (!inStock || p.stock > 0) && test(p) &&
-      terms.every((t) => haystack(p).includes(t)));
-    const disc = (p: Product) => (p.original_price > 0 ? (p.original_price - p.selling_price) / p.original_price : 0);
-    return [...out].sort((a, b) =>
-      sort === 'low' ? a.selling_price - b.selling_price
-        : sort === 'high' ? b.selling_price - a.selling_price
-          : sort === 'off' ? disc(b) - disc(a)
-            : +new Date(b.created_at) - +new Date(a.created_at));
-  }, [products, category, q, sort, band, inStock]);
+  const list = useMemo(() => filterProducts(products, { category, q, min: minP, max: maxP, inStock, sort }), [products, category, q, sort, minP, maxP, inStock]);
 
   // a new search or filter starts again from the first page
-  useEffect(() => { setShown(PAGE); }, [category, q, sort, band, inStock]);
+  useEffect(() => { setShown(PAGE); }, [category, q, sort, minP, maxP, inStock]);
 
   const { config } = useStoreConfig();
   const inCategory = useMemo(() => products.filter((p) => category === 'All' || p.category === category), [products, category]);
@@ -81,22 +53,14 @@ export function ShopPage({ category: rawCategory, q }: { category: string; q: st
     ],
   });
 
-  const activeFilters = (band !== 'any' ? 1 : 0) + (inStock ? 1 : 0);
-  const sel = 'h-11 w-full rounded-md border border-gold-500/50 bg-white px-3 text-sm text-ink focus:border-gold-500 focus:outline-none';
-
-  const filterPanel = (
-    <div className="grid gap-4 sm:grid-cols-3">
-      <label className="block text-sm text-ink/80">Sort by
-        <select value={sort} onChange={(e) => setSort(e.target.value as typeof sort)} className={`${sel} mt-1`}>{SORTS.map((s) => <option key={s.v} value={s.v}>{s.l}</option>)}</select>
-      </label>
-      <label className="block text-sm text-ink/80">Price
-        <select value={band} onChange={(e) => setBand(e.target.value as typeof band)} className={`${sel} mt-1`}>{BANDS.map((b) => <option key={b.v} value={b.v}>{b.l}</option>)}</select>
-      </label>
-      <label className="flex min-h-11 items-center gap-3 self-end text-sm text-ink">
-        <input type="checkbox" checked={inStock} onChange={(e) => setInStock(e.target.checked)} className="h-5 w-5 accent-[#16130F]" /> In stock only
-      </label>
-    </div>
-  );
+  const priceOn = minP !== null || maxP !== null;
+  const activeFilters = (priceOn ? 1 : 0) + (inStock ? 1 : 0) + (sort !== 'new' ? 1 : 0);
+  const applyFilters = (f: { category: string; min: number | null; max: number | null; inStock: boolean; sort: SortKey }) => {
+    setSort(f.sort); setMinP(f.min); setMaxP(f.max); setInStock(f.inStock);
+    if (f.category !== category) go(shopHref(f.category, q).slice(1));
+  };
+  const sortLabel = SORTS.find((x) => x.v === sort)?.l ?? '';
+  const pill = 'inline-flex min-h-10 items-center gap-1 rounded-full border border-onyx-300 bg-cream-50 px-3 text-sm text-onyx-300';
 
   return (
     <div className="pb-6">
@@ -124,11 +88,18 @@ export function ShopPage({ category: rawCategory, q }: { category: string; q: st
 
         <div className="mt-4 flex items-center justify-between gap-3 border-y border-gold-500/25 py-3">
           <p className="text-sm text-ink/70" aria-live="polite">{loading ? 'Loading…' : `${list.length} piece${list.length === 1 ? '' : 's'}`}</p>
-          <button onClick={() => setFiltersOpen((v) => !v)} aria-expanded={filtersOpen} className="inline-flex min-h-10 items-center gap-2 rounded border border-onyx-300 px-4 text-sm text-onyx-300">
+          <button onClick={() => setFiltersOpen((v) => !v)} aria-haspopup="dialog" className="inline-flex min-h-10 items-center gap-2 rounded border border-onyx-300 px-4 text-sm text-onyx-300">
             <SlidersHorizontal className="h-4 w-4" aria-hidden /> Sort &amp; filter{activeFilters > 0 && <span className="grid h-5 w-5 place-items-center rounded-full bg-onyx-300 text-[11px] text-white">{activeFilters}</span>}
           </button>
         </div>
-        {filtersOpen && <div className="border-b border-gold-500/25 bg-cream-50 p-4">{filterPanel}</div>}
+        {activeFilters > 0 && (
+          <div className="flex flex-wrap gap-2 border-b border-gold-500/25 py-3" aria-label="Applied filters">
+            {sort !== 'new' && <button type="button" className={pill} onClick={() => setSort('new')}>{sortLabel}<X className="h-3.5 w-3.5" aria-label="Remove" /></button>}
+            {priceOn && <button type="button" className={pill} onClick={() => { setMinP(null); setMaxP(null); }}>{priceLabel(minP, maxP)}<X className="h-3.5 w-3.5" aria-label="Remove" /></button>}
+            {inStock && <button type="button" className={pill} onClick={() => setInStock(false)}>In stock<X className="h-3.5 w-3.5" aria-label="Remove" /></button>}
+          </div>
+        )}
+        <FilterSheet open={filtersOpen} onClose={() => setFiltersOpen(false)} products={products} categories={categories} applied={{ category, q, min: minP, max: maxP, inStock, sort }} onApply={applyFilters} />
 
         {error && <div role="alert" className="py-12 text-center"><p>{error}</p><button onClick={() => void refetch()} className="mt-4 min-h-11 rounded border border-onyx-300 px-6 text-sm text-onyx-300">Try again</button></div>}
 
@@ -137,7 +108,7 @@ export function ShopPage({ category: rawCategory, q }: { category: string; q: st
         ) : list.length === 0 && !error ? (
           <div className="py-16 text-center">
             <SectionHead title="Nothing found" sub="Try another category, remove a filter or search for something simpler." />
-            <button onClick={() => { setBand('any'); setInStock(false); go('/shop'); }} className="min-h-11 rounded bg-onyx-300 px-8 font-display text-xs tracking-[0.12em] text-gold-200">CLEAR EVERYTHING</button>
+            <button onClick={() => { setMinP(null); setMaxP(null); setSort('new'); setInStock(false); go('/shop'); }} className="min-h-11 rounded bg-onyx-300 px-8 font-display text-xs tracking-[0.12em] text-gold-200">CLEAR EVERYTHING</button>
           </div>
         ) : (
           <>
