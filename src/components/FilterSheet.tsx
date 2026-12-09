@@ -59,7 +59,7 @@ export function FilterSheet({ open, onClose, products, categories, applied, onAp
             <div role="radiogroup" aria-label="Sort by" className="divide-y divide-gold-500/20 rounded-md border border-gold-500/30">
               {SORTS.map((s) => (
                 <label key={s.v} className="flex min-h-12 cursor-pointer items-center justify-between gap-3 px-4 py-2 text-[15px] text-ink">
-                  <span>{s.l} <span className="ml-1 text-sm text-ink/55">{s.hi}</span></span>
+                  <span>{s.l}</span>
                   <input type="radio" name="sort" checked={d.sort === s.v} onChange={() => setD((x) => ({ ...x, sort: s.v as SortKey }))} className="h-5 w-5 accent-[#16130F]" />
                 </label>
               ))}
