@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Search, SlidersHorizontal, X } from 'lucide-react';
+import { SlidersHorizontal, X } from 'lucide-react';
 import { ProductCard } from '@/components/ProductCard';
 import { SkeletonCard } from '@/components/SkeletonCard';
 import { Section, SectionHead } from '@/components/ornaments';
@@ -37,7 +37,6 @@ export function ShopPage({ category: rawCategory, q }: { category: string; q: st
   const [inStock, setInStock] = useState(false);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [shown, setShown] = useState(PAGE);
-  const [draft, setDraft] = useState(q);
 
   const categories = useMemo(() => ['All', ...new Set(products.map((p) => p.category).filter(Boolean))], [products]);
   // the address holds a slug ("necklace"); find the real category name it stands for
@@ -101,20 +100,20 @@ export function ShopPage({ category: rawCategory, q }: { category: string; q: st
 
   return (
     <div className="pb-6">
-      <div className="jaali-teal py-8 text-center text-cream-100">
+      <div className="jaali-teal py-5 text-center sm:py-8 text-cream-100">
         <p className="font-deva text-gold-200">संग्रह</p>
-        <h1 className="font-display text-2xl tracking-[0.1em] text-gold-100 sm:text-4xl">{q ? `Results for “${q}”` : category === 'All' ? 'The Collection' : label}</h1>
+        <h1 className="font-display text-xl tracking-[0.1em] text-gold-100 sm:text-4xl">{q ? `Results for “${q}”` : category === 'All' ? 'The Collection' : label}</h1>
       </div>
       <div className="scallop-teal" aria-hidden="true" />
 
       <Section className="pt-6">
-        {!q && <p className="mx-auto mb-5 max-w-2xl text-center text-[15px] leading-7 text-ink/75">{intro}</p>}
-        <form onSubmit={(e) => { e.preventDefault(); go(shopHref(category, draft.trim()).slice(1)); }} role="search" className="relative mx-auto mb-4 max-w-xl">
-          <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink/50" aria-hidden />
-          <input value={draft} onChange={(e) => setDraft(e.target.value)} type="search" aria-label="Search the collection" placeholder="Search by name, occasion or material"
-            className="h-12 w-full rounded-md border border-gold-500/50 bg-white pl-10 pr-10 text-[15px] focus:border-gold-500 focus:outline-none" />
-          {q && <button type="button" aria-label="Clear search" onClick={() => { setDraft(''); go(shopHref(category).slice(1)); }} className="absolute right-1 top-1/2 grid h-10 w-10 -translate-y-1/2 place-items-center text-ink/60"><X className="h-4 w-4" /></button>}
-        </form>
+        {q && (
+          <p className="mb-3 flex items-center justify-center gap-2 text-sm text-ink/75">
+            Showing results for “{q}”
+            <button type="button" onClick={() => go(shopHref(category).slice(1))} className="inline-flex min-h-10 items-center gap-1 rounded-full border border-onyx-300 px-3 text-onyx-300"><X className="h-3.5 w-3.5" aria-hidden />Clear</button>
+          </p>
+        )}
+
 
         <div role="tablist" aria-label="Categories" className="flex gap-2 overflow-x-auto pb-2 scrollbar-hide sm:flex-wrap sm:justify-center">
           {categories.map((c) => (
@@ -157,6 +156,7 @@ export function ShopPage({ category: rawCategory, q }: { category: string; q: st
 
       {!q && !loading && inCategory.length > 0 && (
         <Section className="mt-12">
+          <p className="mx-auto mb-8 max-w-3xl text-sm leading-6 text-ink/60">{intro}</p>
           <section aria-labelledby="faq-h" className="mx-auto max-w-3xl">
             <h2 id="faq-h" className="font-display text-xl tracking-[0.08em] text-onyx-300">Questions buyers ask about {category === 'All' ? 'our jewellery' : category.toLowerCase()}</h2>
             <div className="mt-4 divide-y divide-gold-500/25 border-y border-gold-500/25">
