@@ -2,12 +2,12 @@ import type { Product } from '@/types';
 
 export type SortKey = 'new' | 'old' | 'low' | 'high' | 'off';
 
-export const SORTS: { v: SortKey; l: string; hi: string }[] = [
-  { v: 'new', l: 'Newest first', hi: 'नया पहले' },
-  { v: 'old', l: 'Oldest first', hi: 'पुराना पहले' },
-  { v: 'low', l: 'Price: low to high', hi: 'सस्ता से महंगा' },
-  { v: 'high', l: 'Price: high to low', hi: 'महंगा से सस्ता' },
-  { v: 'off', l: 'Biggest discount', hi: 'सबसे ज़्यादा छूट' },
+export const SORTS: { v: SortKey; l: string }[] = [
+  { v: 'new', l: 'Newest first' },
+  { v: 'old', l: 'Oldest first' },
+  { v: 'low', l: 'Price: low to high' },
+  { v: 'high', l: 'Price: high to low' },
+  { v: 'off', l: 'Biggest discount' },
 ];
 
 /** Quick price ranges. min / max are inclusive; null means no limit. */

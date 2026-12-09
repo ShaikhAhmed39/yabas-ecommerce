@@ -64,16 +64,16 @@ export function ShopPage({ category: rawCategory, q }: { category: string; q: st
 
   return (
     <div className="pb-6">
-      <div className="jaali-teal py-5 text-center sm:py-8 text-cream-100">
-        <p className="font-deva text-gold-200">संग्रह</p>
-        <h1 className="font-display text-xl tracking-[0.1em] text-gold-100 sm:text-4xl">{q ? `Results for “${q}”` : category === 'All' ? 'The Collection' : label}</h1>
-      </div>
-      <div className="scallop-teal" aria-hidden="true" />
+      {/* No coloured strip. All jewellery: no visible title (the h1 stays for Google and screen readers). One category or a search: a plain black title on the page. */}
+      {category === 'All' && !q ? (
+        <h1 className="sr-only">{label}</h1>
+      ) : (
+        <h1 className="px-5 pt-8 text-center font-display text-2xl tracking-[0.08em] text-ink sm:text-4xl">{q ? `Results for “${q}”` : category}</h1>
+      )}
 
       <Section className="pt-6">
         {q && (
           <p className="mb-3 flex items-center justify-center gap-2 text-sm text-ink/75">
-            Showing results for “{q}”
             <button type="button" onClick={() => go(shopHref(category).slice(1))} className="inline-flex min-h-10 items-center gap-1 rounded-full border border-onyx-300 px-3 text-onyx-300"><X className="h-3.5 w-3.5" aria-hidden />Clear</button>
           </p>
         )}
