@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, LayoutGrid, Search, X } from 'lucide-react';
 import { useProducts } from '@/context/ProductsContext';
+import { useTypedPlaceholder } from '@/lib/useTypedPlaceholder';
 import { collectionHref, go, productHref, shopHref } from '@/lib/router';
 import { imgVariant } from '@/utils/images';
 import { formatINR } from '@/utils/format';
@@ -8,8 +9,10 @@ import { formatINR } from '@/utils/format';
 /** Full-screen search for phones: type to see matching pieces, or tap a popular search / collection. */
 export function SearchOverlay({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { products } = useProducts();
+  const catNames = useMemo(() => [...new Set(products.map((p) => p.category).filter(Boolean))].slice(0, 8) as string[], [products]);
   const [q, setQ] = useState('');
   const input = useRef<HTMLInputElement>(null);
+  useTypedPlaceholder(input, catNames, 'placeholder');
 
   useEffect(() => {
     if (!open) return;
@@ -55,7 +58,7 @@ export function SearchOverlay({ open, onClose }: { open: boolean; onClose: () =>
             type="search"
             enterKeyHint="search"
             aria-label="Search jewellery"
-            placeholder="Search jhumka, haram, kada…"
+            placeholder={`Search ${catNames[0] ?? 'jewellery'}…`}
             className="h-12 w-full rounded-xl border border-ink/25 bg-white pl-4 pr-11 text-[16px] text-ink placeholder:text-ink/50 focus:border-onyx-300 focus:outline-none focus:ring-2 focus:ring-gold-300/50 [&::-webkit-search-cancel-button]:hidden"
           />
           {q ? (

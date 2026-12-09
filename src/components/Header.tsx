@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { SearchOverlay } from '@/components/SearchOverlay';
 import { imgVariant } from '@/utils/images';
 import { Heart, Menu, Package, Search, ShoppingCart, User, X, Truck, LogOut, LayoutDashboard, LogIn } from 'lucide-react';
@@ -7,6 +7,7 @@ import { useAuth } from '@/context/AuthContext';
 import { useWishlist } from '@/context/WishlistContext';
 import { go, productHref, shopHref, type Route } from '@/lib/router';
 import { useProducts } from '@/context/ProductsContext';
+import { useTypedPlaceholder } from '@/lib/useTypedPlaceholder';
 
 const LOGO_PATH = '/yabas_logo.png';
 const NAV = [
@@ -21,6 +22,12 @@ export function Header({ route, onSignIn }: { route: Route; onSignIn: () => void
   const { user, isGuest, isAdmin, signOut } = useAuth();
   const wish = useWishlist();
   const { products } = useProducts();
+  const catNames = useMemo(() => [...new Set(products.map((p) => p.category).filter(Boolean))].slice(0, 8) as string[], [products]);
+  const deskInput = useRef<HTMLInputElement>(null);
+  const mobileLabel = useRef<HTMLSpanElement>(null);
+  useTypedPlaceholder(deskInput, catNames, 'placeholder');
+  useTypedPlaceholder(mobileLabel, catNames, 'text');
+  const staticHint = `Search ${catNames[0] ?? 'jewellery'}…`;
   const [menuOpen, setMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [acctOpen, setAcctOpen] = useState(false);
@@ -70,7 +77,8 @@ export function Header({ route, onSignIn }: { route: Route; onSignIn: () => void
         onChange={(e) => setQ(e.target.value)}
         type="search"
         aria-label="Search jewellery"
-        placeholder="Search jhumka, haram, kada…"
+        ref={deskInput}
+        placeholder={staticHint}
         className="h-11 w-full rounded-sm border border-cream-400 bg-white pl-10 pr-3 text-[15px] lg:h-12 lg:rounded-md lg:pl-11 lg:text-base text-ink placeholder:text-ink/45 focus:border-gold-400 focus:outline-none"
       />
       {suggestions.length > 0 && (
@@ -140,7 +148,7 @@ export function Header({ route, onSignIn }: { route: Route; onSignIn: () => void
           <div className="px-3 pb-3">
           <button type="button" onClick={() => setSearchOpen(true)} aria-label="Search jewellery" tabIndex={compact ? -1 : 0}
             className="flex h-12 w-full items-center justify-between rounded-xl border border-ink/25 bg-white px-4 text-left text-[15px] text-ink/55 shadow-sm active:bg-cream-100">
-            <span className="truncate">Search jhumka, haram, kada…</span>
+            <span ref={mobileLabel} className="truncate">{staticHint}</span>
             <Search className="h-5 w-5 shrink-0 text-ink/70" aria-hidden />
           </button>
           </div>

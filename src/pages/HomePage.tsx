@@ -1,6 +1,6 @@
 import { productHref } from '@/lib/router';
 import { useMemo } from 'react';
-import { Gift, MessageCircle, PackageSearch, Gem, ShieldCheck, RotateCcw, Truck, Lock, MapPin, Phone } from 'lucide-react';
+import { Gift, ShieldCheck, RotateCcw, Truck, Lock, MapPin, Phone } from 'lucide-react';
 import { Hero } from '@/components/Hero';
 import { ProductCard } from '@/components/ProductCard';
 import { SkeletonCard } from '@/components/SkeletonCard';
@@ -17,7 +17,7 @@ import { imgVariant } from '@/utils/images';
 
 export function HomePage() {
   const { products, loading, error, refetch } = useProducts();
-  const { config, num, whatsappLink } = useStoreConfig();
+  const { config, num } = useStoreConfig();
   useSeo({
     title: "Yaba's Imitation & Jewellery | Gold-Plated Necklaces, Bangles & Bridal Sets, Mumbai",
     description: "Gold-plated (1 gram gold) necklaces, bangles, earrings and bridal sets from Mira Road, Mumbai. Imitation jewellery for weddings, festivals and daily wear, delivered across India.",
@@ -43,30 +43,11 @@ export function HomePage() {
     '7-day returns',
     'Secure payments',
   ];
-  const wa = whatsappLink("Hello Yaba's, I would like help choosing a piece.") ?? `https://wa.me/91${SHOP_DEFAULTS.whatsapp_number}`;
-
-  const quick = [
-    { icon: PackageSearch, label: 'Track order', href: '/track' },
-    { icon: MessageCircle, label: 'WhatsApp us', href: wa, external: true },
-    { icon: Gift, label: 'Gift a piece', href: shopHref('All', 'gift') },
-    { icon: Gem, label: 'Shop all', href: shopHref() },
-  ];
 
   return (
     <>
       <AnnouncementStrip items={stripItems} scroll={config.strip_scroll !== 'false'} />
       <Hero />
-
-      <Section className="py-6">
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-          {quick.map((q) => (
-            <a key={q.label} href={q.href} {...(q.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-              className="frame-gold flex min-h-14 items-center gap-3 rounded-md bg-cream-50 px-3.5 py-3 text-[11px] font-medium uppercase tracking-[0.14em] text-ink transition-colors hover:bg-cream-200 sm:text-[12px]">
-              <q.icon className="h-5 w-5 flex-shrink-0 text-gold-500" aria-hidden />{q.label}
-            </a>
-          ))}
-        </div>
-      </Section>
 
       {error && (
         <Section className="py-10 text-center">
