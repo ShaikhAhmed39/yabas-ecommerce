@@ -152,7 +152,7 @@ export function AuthModal({ open, onClose, title }: AuthModalProps) {
     : 'Pick a new password for your account.';
 
   const inputClass =
-    'w-full h-12 rounded-md border border-ink/25 bg-white pl-11 pr-4 text-base text-ink placeholder:text-ink/45 focus:border-onyx-300 focus:outline-none focus:ring-2 focus:ring-gold-300/50 transition-colors';
+    'w-full h-11 sm:h-12 rounded-md border border-ink/25 bg-white pl-11 pr-4 text-base text-ink placeholder:text-ink/45 focus:border-onyx-300 focus:outline-none focus:ring-2 focus:ring-gold-300/50 transition-colors';
   const labelClass = 'mb-1.5 block text-[13px] font-medium text-ink';
   const showTabs = !recovering && activeMode !== 'forgot';
 
@@ -167,14 +167,14 @@ export function AuthModal({ open, onClose, title }: AuthModalProps) {
           </button>
         )}
 
-        <div className="px-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-6 sm:px-8 sm:pb-8">
-          <div className="mb-4 text-center">
-            <img src="/yabas_logo.png" alt="" width={48} height={48} className="mx-auto mb-2 h-12 w-12 rounded-full object-cover ring-1 ring-cream-400" onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }} />
+        <div className="px-5 pb-[max(1rem,env(safe-area-inset-bottom))] pt-4 sm:px-8 sm:pb-8 sm:pt-6">
+          <div className="mb-2 text-center sm:mb-4">
+            <img src="/yabas_logo.png" alt="" width={48} height={48} className="mx-auto mb-2 hidden h-12 w-12 rounded-full sm:block object-cover ring-1 ring-cream-400" onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }} />
             <p className="font-display text-lg tracking-[0.16em] text-ink">YABA&apos;S</p>
           </div>
 
           {showTabs && (
-            <div role="tablist" aria-label="Sign in or create account" className="mb-6 grid grid-cols-2 border-b border-ink/15">
+            <div role="tablist" aria-label="Sign in or create account" className="mb-3 grid grid-cols-2 border-b border-ink/15 sm:mb-6">
               {(['signin', 'signup'] as const).map((m) => (
                 <button key={m} role="tab" type="button" aria-selected={activeMode === m} onClick={() => switchMode(m)}
                   className={`-mb-px min-h-11 border-b-2 text-sm font-semibold tracking-wide transition-colors ${activeMode === m ? 'border-onyx-300 text-ink' : 'border-transparent text-ink/55 hover:text-ink'}`}>
@@ -184,8 +184,8 @@ export function AuthModal({ open, onClose, title }: AuthModalProps) {
             </div>
           )}
 
-          <h2 id={`${uid}-title`} className="font-display text-2xl text-ink">{heading}</h2>
-          <p className="mb-4 mt-1 text-sm text-ink/70">{subheading}</p>
+          <h2 id={`${uid}-title`} className="mb-3 font-display text-xl text-ink sm:mb-0 sm:text-2xl">{heading}</h2>
+          <p className="mb-4 mt-1 hidden text-sm text-ink/70 sm:block">{subheading}</p>
 
           {error && (
             <div role="alert" className="mb-4 rounded-md border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-800">{error}</div>
@@ -200,15 +200,15 @@ export function AuthModal({ open, onClose, title }: AuthModalProps) {
             <>
               <button type="button" disabled={loading}
                 onClick={async () => { setError(null); const r = await signInWithGoogle(); if (r.error) setError('Google sign-in is not available right now. Please use your email instead.'); }}
-                className="flex min-h-12 w-full items-center justify-center gap-3 rounded-md border border-ink/25 bg-white px-4 text-sm font-medium text-ink transition-colors hover:bg-cream-100 disabled:opacity-60">
+                className="flex min-h-11 w-full items-center justify-center gap-3 rounded-md border sm:min-h-12 border-ink/25 bg-white px-4 text-sm font-medium text-ink transition-colors hover:bg-cream-100 disabled:opacity-60">
                 <svg viewBox="0 0 48 48" className="h-5 w-5" aria-hidden><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.6 5.9c4.4-4.1 7-10.1 7-17.6z"/><path fill="#FBBC05" d="M10.5 28.7a14.5 14.5 0 0 1 0-9.4l-7.9-6.1a24 24 0 0 0 0 21.6l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.6-5.9c-2.1 1.4-4.9 2.3-8.3 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg>
                 Continue with Google
               </button>
-              <div className="my-4 flex items-center gap-3 text-xs uppercase tracking-[0.2em] text-ink/55" aria-hidden><span className="h-px flex-1 bg-ink/15" />or use email<span className="h-px flex-1 bg-ink/15" /></div>
+              <div className="my-3 flex items-center gap-3 sm:my-4 text-xs uppercase tracking-[0.2em] text-ink/55" aria-hidden><span className="h-px flex-1 bg-ink/15" />or use email<span className="h-px flex-1 bg-ink/15" /></div>
             </>
           )}
 
-          <form onSubmit={handleSubmit} className="space-y-3.5" noValidate={false}>
+          <form onSubmit={handleSubmit} className="space-y-3 sm:space-y-3.5" noValidate={false}>
             {activeMode !== 'recovery' && (
               <div>
                 <label htmlFor={`${uid}-email`} className={labelClass}>Email address</label>
@@ -262,7 +262,7 @@ export function AuthModal({ open, onClose, title }: AuthModalProps) {
             )}
 
             <button type="submit" disabled={loading}
-              className="flex min-h-12 w-full items-center justify-center gap-2 rounded-md bg-onyx-300 px-4 text-sm font-semibold tracking-[0.1em] text-gold-100 transition-colors hover:bg-onyx-200 disabled:cursor-not-allowed disabled:opacity-70">
+              className="flex min-h-11 w-full items-center justify-center gap-2 rounded-md bg-onyx-300 sm:min-h-12 px-4 text-sm font-semibold tracking-[0.1em] text-gold-100 transition-colors hover:bg-onyx-200 disabled:cursor-not-allowed disabled:opacity-70">
               {loading ? <JewelLoader size={22} label="Please wait" /> : (
                 activeMode === 'signin' ? 'SIGN IN'
                 : activeMode === 'signup' ? 'CREATE ACCOUNT'
@@ -278,7 +278,7 @@ export function AuthModal({ open, onClose, title }: AuthModalProps) {
             </div>
           )}
 
-          <p className="mt-4 flex items-center justify-center gap-2 text-xs text-ink/65">
+          <p className="mt-4 hidden items-center justify-center gap-2 text-xs text-ink/65 sm:flex">
             <ShieldCheck className="h-4 w-4" aria-hidden /> Secure sign-in. Your details stay private.
           </p>
         </div>
