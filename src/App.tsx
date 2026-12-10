@@ -12,6 +12,7 @@ import { NotFoundPage } from '@/pages/NotFoundPage';
 import { BottomNav } from '@/components/BottomNav';
 import { WhatsAppButton } from '@/components/WhatsAppButton';
 import { CartDrawer } from '@/components/CartDrawer';
+import { OfferPopups } from '@/components/OfferPopups';
 import { AuthModal } from '@/components/AuthModal';
 import { ReturnRequestForm } from '@/components/ReturnRequestForm';
 import { HomePage } from '@/pages/HomePage';
@@ -134,6 +135,7 @@ function Shell() {
       {route.name !== 'product' && <WhatsAppButton />}
       <CartDrawer onCheckout={() => { setCartOpen(false); if (user) go('/checkout'); else { setWantsCheckout(true); signIn('Sign in to check out'); } }} />
       <AuthModal open={authOpen} onClose={() => setAuthOpen(false)} title={authTitle} />
+      <OfferPopups />
     </div>
   );
 }

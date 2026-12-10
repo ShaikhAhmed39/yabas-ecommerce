@@ -55,7 +55,7 @@ export function CheckoutPage({ onSignIn }: { onSignIn: () => void }) {
   const [pinState, setPinState] = useState<{ busy: boolean; serviceable: boolean | null; days?: number } | null>(null);
   const [gift, setGift] = useState(false);
   const [giftMsg, setGiftMsg] = useState('');
-  const [couponInput, setCouponInput] = useState('');
+  const [couponInput, setCouponInput] = useState(() => { try { return sessionStorage.getItem('yabas:offer-code') ?? ''; } catch { return ''; } });
   const [coupon, setCoupon] = useState<{ code: string; discount: number; description?: string } | null>(null);
   const [couponMsg, setCouponMsg] = useState<string | null>(null);
   const [couponBusy, setCouponBusy] = useState(false);
