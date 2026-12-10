@@ -6,6 +6,7 @@ import {
 } from 'lucide-react';
 import { ApiError, callFunction, errorMessage } from '@/lib/api';
 import { formatDate, isPaid, label, money, paise } from '@/lib/orders';
+import { supabase } from '@/lib/supabase';
 import { ActionDialog, type DialogConfig } from '@/components/admin/ActionDialog';
 import type { AdminOrder, AdminShipment, OrderEvent } from '@/components/admin/adminTypes';
 
@@ -57,6 +58,8 @@ const btnGhost = `${btn} border-cream-400 bg-white text-onyx-300 hover:bg-cream-
 const btnDanger = `${btn} border-red-200 bg-white text-red-700 hover:bg-red-50`;
 
 export function OrdersPanel() {
+  const [giftOver, setGiftOver] = useState<number | null>(null);
+  useEffect(() => { void supabase.from('site_popups').select('spend_over').eq('kind', 'gift').eq('active', true).maybeSingle().then(({ data }) => setGiftOver((data as { spend_over: number | null } | null)?.spend_over ?? null)); }, []);
   const [view, setView] = useState<View>('to_ship');
   const [searchInput, setSearchInput] = useState('');
   const [search, setSearch] = useState('');
@@ -275,7 +278,7 @@ export function OrdersPanel() {
         <ul className={`space-y-3 ${loading ? 'opacity-60' : ''}`}>
           {data?.orders.map((o) => (
             <OrderRow
-              key={o.id} order={o} mode={data.mode} expanded={open === o.id} onToggle={() => toggle(o.id)}
+              key={o.id} order={o} giftOver={giftOver} mode={data.mode} expanded={open === o.id} onToggle={() => toggle(o.id)}
               events={events[o.id]} busy={busy}
               onCreate={(retry) => createShipment(o, retry)}
               onShipmentAction={shipmentAction} onSimulate={simulate} onManual={(next) => manualStatus(o, next)}
@@ -302,6 +305,7 @@ export function OrdersPanel() {
 
 function OrderRow(props: {
   order: AdminOrder;
+  giftOver: number | null;
   mode: 'live' | 'mock';
   expanded: boolean;
   onToggle: () => void;
@@ -340,6 +344,7 @@ function OrderRow(props: {
           <Pill tone={isPaid(o) ? 'good' : o.payment_status === 'pending' ? 'warn' : 'bad'}>{label(o.payment_status)}</Pill>
           <Pill tone={o.delivery_status === 'delivered' ? 'good' : cancelled || o.delivery_status === 'delivery_failed' ? 'bad' : 'neutral'}>{label(cancelled ? 'cancelled' : o.delivery_status)}</Pill>
           {ship && <Pill tone={ship.status === 'failed' ? 'bad' : 'neutral'}><Truck size={10} className="mr-1 inline" aria-hidden />{label(ship.status)}</Pill>}
+          {props.giftOver && isPaid(o) && !cancelled && Number(o.total_amount) >= props.giftOver && <Pill tone="warn">Pack a gift</Pill>}
           {o.returns.some((r) => !['completed', 'rejected', 'cancelled'].includes(r.status)) && <Pill tone="warn">Return open</Pill>}
         </div>
         <p className="ml-auto font-serif text-lg text-onyx-300">{money(o.total_amount)}</p>
