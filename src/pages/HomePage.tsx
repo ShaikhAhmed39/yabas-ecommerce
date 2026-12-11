@@ -1,8 +1,7 @@
-import { productHref } from '@/lib/router';
 import { useMemo } from 'react';
 import { Gift, ShieldCheck, RotateCcw, Truck, Lock, MapPin, Phone } from 'lucide-react';
 import { Hero } from '@/components/Hero';
-import { ProductCard } from '@/components/ProductCard';
+import { TrendingSlider } from '@/components/TrendingSlider';
 import { SkeletonCard } from '@/components/SkeletonCard';
 import { About } from '@/components/About';
 import { OrnDivider, Section, SectionHead } from '@/components/ornaments';
@@ -13,7 +12,6 @@ import { organizationSchema } from '@/lib/schema';
 import { SHOP_DEFAULTS } from '@/lib/policies';
 import { shopHref } from '@/lib/router';
 import { formatINR } from '@/utils/format';
-import { imgVariant } from '@/utils/images';
 
 export function HomePage() {
   const { products, loading, error, refetch } = useProducts();
@@ -25,17 +23,11 @@ export function HomePage() {
     jsonLd: organizationSchema(config),
   });
 
-  const categories = useMemo(() => {
-    const seen = new Map<string, string>();
-    products.forEach((p) => { if (p.category && !seen.has(p.category)) seen.set(p.category, p.image_url); });
-    return [...seen.entries()];
-  }, [products]);
   const trending = useMemo(() => {
-    const f = products.filter((p) => p.is_featured && p.stock > 0);
-    return (f.length >= 2 ? f : products.filter((p) => p.stock > 0)).slice(0, 2);
+    const inStock = products.filter((p) => p.stock > 0);
+    const f = inStock.filter((p) => p.is_featured);
+    return (f.length >= 2 ? f : inStock).slice(0, 10);
   }, [products]);
-  const occasions = useMemo(() => [...new Set(products.map((p) => p.occasion_wear).filter(Boolean))].slice(0, 8), [products]);
-  const ready = products.filter((p) => p.stock > 0).slice(0, 8);
   const freeOver = num('free_shipping_threshold');
   const customStrip = (config.strip_items ?? '').split('\n').map((l) => l.trim()).filter(Boolean);
   const stripItems = customStrip.length > 0 ? customStrip : [
@@ -56,76 +48,19 @@ export function HomePage() {
         </Section>
       )}
 
-      {categories.length > 0 && (
+      {(loading || trending.length > 0) && (
         <section className="py-6">
           <OrnDivider className="mx-auto max-w-sm px-8" />
-          <SectionHead title="Shop by category" deva="श्रेणियाँ" />
-          <div className="mx-auto flex max-w-7xl gap-5 overflow-x-auto px-5 pb-3 scrollbar-hide sm:justify-center sm:gap-8">
-            {categories.map(([name, img], i) => (
-              <a key={name} href={shopHref(name)} className="w-[112px] flex-shrink-0 text-center sm:w-36">
-                <span className={`mb-3 block aspect-[3/4] overflow-hidden rounded-t-full border border-gold-500/60 ${i % 2 ? 'jewel-panel-maroon' : 'jewel-panel'}`}>
-                  <img src={imgVariant(img, 'sm')} alt="" width={400} height={500} loading="lazy" decoding="async" className="h-full w-full object-cover" />
-                </span>
-                <span className="font-display text-[19px] text-ink">{name}</span>
-              </a>
-            ))}
-          </div>
-        </section>
-      )}
-
-      {trending.length > 0 && (
-        <section className="py-6">
-          <OrnDivider className="mx-auto max-w-sm px-8" />
-          <SectionHead title="Trending now" deva="लोकप्रिय" sub="Pieces our customers keep coming back for." />
+          <SectionHead title="Trending now" />
           <Section>
-            <div className="mx-auto grid max-w-3xl grid-cols-2 gap-3 sm:gap-6">
-              {trending.map((p) => (
-                <a key={p.id} href={productHref(p)}
-                  className={`group relative block aspect-[3/4.3] overflow-hidden rounded-t-full border border-gold-500/60 jewel-panel`}>
-                  <img src={imgVariant(p.image_url, 'md')} alt={p.title} width={600} height={750} loading="lazy" decoding="async" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
-                  <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 to-transparent px-3 pb-5 pt-14 text-center">
-                    <span className="block line-clamp-1 font-display text-sm text-gold-100 sm:text-base">{p.title}</span>
-                    <span className="mt-2 inline-block border-b border-white pb-0.5 text-[11px] font-medium uppercase tracking-[0.2em] text-white">Shop now</span>
-                  </span>
-                </a>
-              ))}
-            </div>
+            {loading ? (
+              <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4 lg:gap-6">{Array.from({ length: 4 }).map((_, i) => <SkeletonCard key={i} />)}</div>
+            ) : (
+              <TrendingSlider products={trending} />
+            )}
           </Section>
         </section>
       )}
-
-      {occasions.length > 0 && (
-        <section className="py-6">
-          <OrnDivider className="mx-auto max-w-sm px-8" />
-          <SectionHead title="Shop by occasion" deva="अवसर" />
-          <div className="mx-auto flex max-w-7xl gap-2.5 overflow-x-auto px-5 pb-2 scrollbar-hide sm:flex-wrap sm:justify-center">
-            {occasions.map((o) => (
-              <a key={o} href={shopHref('All', o)} className="flex-shrink-0 rounded-full border border-cream-400 bg-white px-5 py-2.5 text-[11px] font-medium uppercase tracking-[0.14em] text-ink transition-colors hover:bg-onyx-300 hover:text-white">{o}</a>
-            ))}
-          </div>
-        </section>
-      )}
-
-      <section className="py-6">
-        <OrnDivider className="mx-auto max-w-sm px-8" />
-        <SectionHead title="Ready to ship" deva="तैयार" sub="In stock now, packed with care." />
-        <Section>
-          {loading ? (
-            <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4 lg:gap-6">{Array.from({ length: 8 }).map((_, i) => <SkeletonCard key={i} />)}</div>
-          ) : ready.length === 0 && !error ? (
-            <p className="py-10 text-center text-ink/70">New pieces are added regularly. Please check back soon.</p>
-          ) : (
-            <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4 lg:gap-6">
-              {ready.map((p, i) => <ProductCard key={p.id} product={p} index={i} />)}
-            </div>
-          )}
-          {products.length > 8 && (
-            <div className="mt-8 text-center">
-              <a href={shopHref()} className="inline-flex min-h-12 items-center bg-onyx-300 px-10 text-[12px] font-medium uppercase tracking-[0.2em] text-white hover:bg-onyx-200">View all pieces</a>
-            </div>
-          )}
-        </Section>
-      </section>
 
       <Section className="py-8">
         <div className="jaali-maroon grid grid-cols-2 gap-x-3 gap-y-6 px-4 py-7 text-center text-[12px] text-cream-100 sm:grid-cols-4 sm:text-sm">
