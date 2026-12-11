@@ -19,7 +19,11 @@ export const BANDS: { l: string; min: number | null; max: number | null }[] = [
   { l: 'Above ₹2,000', min: 2001, max: null },
 ];
 
-export interface Filters { category: string; q: string; min: number | null; max: number | null; inStock: boolean; sort: SortKey }
+export interface Filters { category: string; q: string; min: number | null; max: number | null; inStock: boolean; sort: SortKey; trending: boolean; occasion: string }
+
+/** A piece can suit several occasions ("Wedding, Festive"): split them so each one is its own choice. */
+const occasionsOf = (p: Product) => (p.occasion_wear ?? '').split(/[,/|]/).map((x) => x.trim()).filter(Boolean);
+export const occasionList = (products: Product[]) => [...new Set(products.flatMap(occasionsOf))].sort((a, b) => a.localeCompare(b));
 
 const haystack = (p: Product) =>
   [p.title, p.category, p.sub_category, p.occasion_wear, p.material_type, p.polish_finish, p.description].join(' ').toLowerCase();
@@ -29,6 +33,8 @@ export function filterProducts(products: Product[], f: Filters): Product[] {
   const out = products.filter((p) =>
     (f.category === 'All' || p.category === f.category) &&
     (!f.inStock || p.stock > 0) &&
+    (!f.trending || p.is_featured) &&
+    (!f.occasion || occasionsOf(p).some((o) => o.toLowerCase() === f.occasion.toLowerCase())) &&
     (f.min === null || p.selling_price >= f.min) &&
     (f.max === null || p.selling_price <= f.max) &&
     terms.every((t) => haystack(p).includes(t)));

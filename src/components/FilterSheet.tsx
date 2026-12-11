@@ -8,6 +8,7 @@ interface Props {
   onClose: () => void;
   products: Product[];
   categories: string[];
+  occasions: string[];
   applied: Filters;
   onApply: (f: Filters) => void;
 }
@@ -16,7 +17,7 @@ const chip = (on: boolean) =>
   `min-h-11 rounded-full border px-4 text-sm transition-colors ${on ? 'border-onyx-300 bg-onyx-300 text-gold-100' : 'border-gold-500/60 bg-white text-ink hover:bg-cream-200'}`;
 
 /** Sort and filter in one panel: slides up on phones, centred on computers. Nothing changes until "Show pieces" is tapped. */
-export function FilterSheet({ open, onClose, products, categories, applied, onApply }: Props) {
+export function FilterSheet({ open, onClose, products, categories, occasions, applied, onApply }: Props) {
   const [d, setD] = useState<Filters>(applied);
   const [minText, setMinText] = useState('');
   const [maxText, setMaxText] = useState('');
@@ -41,7 +42,7 @@ export function FilterSheet({ open, onClose, products, categories, applied, onAp
   const setBand = (min: number | null, max: number | null) => { setD((x) => ({ ...x, min, max })); setMinText(min === null ? '' : String(min)); setMaxText(max === null ? '' : String(max)); };
   const typed = (v: string) => { const n = parseInt(v.replace(/\D/g, ''), 10); return Number.isFinite(n) ? n : null; };
   const count = filterProducts(products, d).length;
-  const reset = () => { setBand(null, null); setD((x) => ({ ...x, category: 'All', inStock: false, sort: 'new' })); };
+  const reset = () => { setBand(null, null); setD((x) => ({ ...x, category: 'All', inStock: false, sort: 'new', trending: false, occasion: '' })); };
   const head = 'mb-2 font-display text-[13px] uppercase tracking-[0.16em] text-onyx-300';
 
   return (
@@ -67,6 +68,13 @@ export function FilterSheet({ open, onClose, products, categories, applied, onAp
           </section>
 
           <section>
+            <label className="flex min-h-12 cursor-pointer items-center justify-between gap-3 rounded-md border border-gold-500/30 px-4 text-[15px] text-ink">
+              Trending pieces only
+              <input type="checkbox" checked={d.trending} onChange={(e) => setD((x) => ({ ...x, trending: e.target.checked }))} className="h-5 w-5 accent-[#16130F]" />
+            </label>
+          </section>
+
+          <section>
             <h3 className={head}>Category</h3>
             <div className="flex flex-wrap gap-2">
               {categories.map((c) => (
@@ -74,6 +82,18 @@ export function FilterSheet({ open, onClose, products, categories, applied, onAp
               ))}
             </div>
           </section>
+
+          {occasions.length > 0 && (
+            <section>
+              <h3 className={head}>Occasion</h3>
+              <div className="flex flex-wrap gap-2">
+                <button type="button" aria-pressed={d.occasion === ''} onClick={() => setD((x) => ({ ...x, occasion: '' }))} className={chip(d.occasion === '')}>Any occasion</button>
+                {occasions.map((o) => (
+                  <button key={o} type="button" aria-pressed={d.occasion === o} onClick={() => setD((x) => ({ ...x, occasion: o }))} className={chip(d.occasion === o)}>{o}</button>
+                ))}
+              </div>
+            </section>
+          )}
 
           <section>
             <h3 className={head}>Price</h3>
