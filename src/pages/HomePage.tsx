@@ -1,6 +1,9 @@
-import { useMemo } from 'react';
-import { Gift, ShieldCheck, RotateCcw, Truck, Lock, MapPin, Phone } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import { Gift, SlidersHorizontal, ShieldCheck, RotateCcw, Truck, Lock, MapPin, Phone } from 'lucide-react';
 import { Hero } from '@/components/Hero';
+import { FilterSheet } from '@/components/FilterSheet';
+import { filterProducts, occasionList, type Filters } from '@/lib/shopFilter';
+import { ProductCard } from '@/components/ProductCard';
 import { TrendingSlider } from '@/components/TrendingSlider';
 import { SkeletonCard } from '@/components/SkeletonCard';
 import { About } from '@/components/About';
@@ -28,6 +31,15 @@ export function HomePage() {
     const f = inStock.filter((p) => p.is_featured);
     return (f.length >= 2 ? f : inStock).slice(0, 10);
   }, [products]);
+  // all pieces under the trending row, with one filter button (category, occasion, trending, price, sort)
+  const NONE: Filters = { category: 'All', q: '', min: null, max: null, inStock: false, sort: 'new', trending: false, occasion: '' };
+  const [filters, setFilters] = useState<Filters>(NONE);
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const [shown, setShown] = useState(12);
+  const categories = useMemo(() => ['All', ...new Set(products.map((p) => p.category).filter(Boolean))], [products]);
+  const occasions = useMemo(() => occasionList(products), [products]);
+  const list = useMemo(() => filterProducts(products, filters), [products, filters]);
+  const activeFilters = (filters.category !== 'All' ? 1 : 0) + (filters.occasion ? 1 : 0) + (filters.trending ? 1 : 0) + (filters.min !== null || filters.max !== null ? 1 : 0) + (filters.inStock ? 1 : 0) + (filters.sort !== 'new' ? 1 : 0);
   const freeOver = num('free_shipping_threshold');
   const customStrip = (config.strip_items ?? '').split('\n').map((l) => l.trim()).filter(Boolean);
   const stripItems = customStrip.length > 0 ? customStrip : [
@@ -61,6 +73,37 @@ export function HomePage() {
           </Section>
         </section>
       )}
+
+      <section className="py-4">
+        <Section>
+          <div className="flex items-center justify-between gap-3 border-y border-gold-500/25 py-3">
+            <h2 className="font-display text-lg tracking-[0.06em] text-onyx-300">All pieces</h2>
+            <button onClick={() => setFiltersOpen(true)} aria-haspopup="dialog" className="inline-flex min-h-10 items-center gap-2 rounded border border-onyx-300 px-4 text-sm text-onyx-300">
+              <SlidersHorizontal className="h-4 w-4" aria-hidden /> Filter{activeFilters > 0 && <span className="grid h-5 w-5 place-items-center rounded-full bg-onyx-300 text-[11px] text-white">{activeFilters}</span>}
+            </button>
+          </div>
+          <p className="py-2 text-sm text-ink/70" aria-live="polite">{loading ? 'Loading…' : `${list.length} piece${list.length === 1 ? '' : 's'}`}</p>
+          <FilterSheet open={filtersOpen} onClose={() => setFiltersOpen(false)} products={products} categories={categories} occasions={occasions} applied={filters} onApply={(f) => { setFilters(f); setShown(12); }} />
+          {loading ? (
+            <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4 lg:gap-6">{Array.from({ length: 8 }).map((_, i) => <SkeletonCard key={i} />)}</div>
+          ) : list.length === 0 && !error ? (
+            <div className="py-10 text-center">
+              <p className="text-ink/70">No pieces match these choices.</p>
+              <button onClick={() => setFilters(NONE)} className="mt-4 min-h-11 rounded bg-onyx-300 px-8 font-display text-xs tracking-[0.12em] text-gold-200">CLEAR FILTERS</button>
+            </div>
+          ) : (
+            <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4 lg:gap-6">
+              {list.slice(0, shown).map((p, i) => <ProductCard key={p.id} product={p} index={i} />)}
+            </div>
+          )}
+          {list.length > shown && (
+            <div className="mt-8 text-center">
+              <p className="mb-3 text-sm text-ink/65">Showing {shown} of {list.length} pieces</p>
+              <button onClick={() => setShown((n) => n + 12)} className="min-h-12 rounded border-2 border-onyx-300 px-10 font-display text-xs tracking-[0.14em] text-onyx-300 hover:bg-onyx-300 hover:text-gold-100">SHOW MORE</button>
+            </div>
+          )}
+        </Section>
+      </section>
 
       <Section className="py-8">
         <div className="jaali-maroon grid grid-cols-2 gap-x-3 gap-y-6 px-4 py-7 text-center text-[12px] text-cream-100 sm:grid-cols-4 sm:text-sm">
