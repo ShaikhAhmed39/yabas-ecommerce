@@ -119,3 +119,9 @@ button.font-display, a.font-display, label.font-display, summary.font-display, s
 .marquee:hover .marquee-track{animation-play-state:paused}
 @keyframes marquee{to{transform:translateX(-50%)}}
 @media (prefers-reduced-motion:reduce){.marquee-track{animation:none}.marquee{overflow-x:auto}}
+
+/* Trending row: two identical copies side by side, sliding by exactly one copy loops without a jump. Stops while touched or hovered. */
+.trend-track{animation:trend-slide var(--trend-dur,40s) linear infinite}
+.trend:hover .trend-track,.trend:active .trend-track,.trend:focus-within .trend-track{animation-play-state:paused}
+@keyframes trend-slide{to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){.trend-track{animation:none}.trend{overflow-x:auto}}
