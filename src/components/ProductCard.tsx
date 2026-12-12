@@ -5,6 +5,7 @@ import { useCart } from '@/context/CartContext';
 import { useWishlist } from '@/context/WishlistContext';
 import { formatINR, calculateDiscount } from '@/utils/format';
 import { imgVariant } from '@/utils/images';
+import { usePhotoPeek } from '@/lib/usePhotoPeek';
 
 /** Jewel-toned arch panel (teal / maroon alternating) so gold pieces always have strong contrast. */
 export function ProductCard({ product, index = 0 }: { product: Product; index?: number }) {
@@ -16,11 +17,13 @@ export function ProductCard({ product, index = 0 }: { product: Product; index?: 
   const low = product.stock > 0 && product.stock <= 5;
   const saved = wish.has(product.id);
   void index;
+  const { bind, peek } = usePhotoPeek(imgVariant(product.image_url, 'md'), product.title);
 
   return (
     <article className="relative flex flex-col">
+      {peek}
       <div className="relative overflow-hidden jewel-panel">
-        <a href={productHref(product)} aria-label={`View ${product.title}`} className="block aspect-[4/5] w-full">
+        <a href={productHref(product)} aria-label={`View ${product.title}`} className="block aspect-[4/5] w-full" {...bind}>
           <img
             src={imgVariant(product.image_url, 'sm')}
             alt={product.title}
