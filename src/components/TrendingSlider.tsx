@@ -1,5 +1,6 @@
 import { productHref } from '@/lib/router';
 import { imgVariant } from '@/utils/images';
+import { usePhotoPeek } from '@/lib/usePhotoPeek';
 import type { Product } from '@/types';
 
 /** Arch-shaped trending cards that glide across the screen without stopping.
@@ -9,15 +10,7 @@ export function TrendingSlider({ products }: { products: Product[] }) {
   const copy = (hidden: boolean) => (
     <ul aria-hidden={hidden || undefined} className="flex flex-shrink-0 gap-3 pr-3">
       {products.map((p, i) => (
-        <li key={p.id} className="w-[44vw] flex-shrink-0 sm:w-56 lg:w-64">
-          <a href={productHref(p)} tabIndex={hidden ? -1 : undefined} className="group relative block aspect-[3/4.3] overflow-hidden rounded-t-full border border-gold-500/60 jewel-panel">
-            <img src={imgVariant(p.image_url, 'md')} alt={hidden ? '' : p.title} width={600} height={750} loading={i < 2 ? 'eager' : 'lazy'} decoding="async" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
-            <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 to-transparent px-3 pb-5 pt-14 text-center">
-              <span className="block line-clamp-1 font-display text-sm text-gold-100 sm:text-base">{p.title}</span>
-              <span className="mt-2 inline-block border-b border-white pb-0.5 text-[11px] font-medium uppercase tracking-[0.2em] text-white">Shop now</span>
-            </span>
-          </a>
-        </li>
+        <TrendCard key={p.id} p={p} hidden={hidden} eager={i < 2} />
       ))}
     </ul>
   );
@@ -28,5 +21,21 @@ export function TrendingSlider({ products }: { products: Product[] }) {
         {copy(false)}{copy(true)}
       </div>
     </div>
+  );
+}
+
+function TrendCard({ p, hidden, eager }: { p: Product; hidden: boolean; eager: boolean }) {
+  const { bind, peek } = usePhotoPeek(imgVariant(p.image_url, 'md'), p.title);
+  return (
+    <li className="w-[44vw] flex-shrink-0 sm:w-56 lg:w-64">
+      {peek}
+      <a href={productHref(p)} tabIndex={hidden ? -1 : undefined} className="group relative block aspect-[3/4.3] overflow-hidden rounded-t-full border border-gold-500/60 jewel-panel" {...bind}>
+        <img src={imgVariant(p.image_url, 'md')} alt={hidden ? '' : p.title} width={600} height={750} loading={eager ? 'eager' : 'lazy'} decoding="async" draggable={false} className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
+        <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 to-transparent px-3 pb-5 pt-14 text-center">
+          <span className="block line-clamp-1 font-display text-sm text-gold-100 sm:text-base">{p.title}</span>
+          <span className="mt-2 inline-block border-b border-white pb-0.5 text-[11px] font-medium uppercase tracking-[0.2em] text-white">Shop now</span>
+        </span>
+      </a>
+    </li>
   );
 }
