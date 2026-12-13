@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { SearchOverlay } from '@/components/SearchOverlay';
 import { imgVariant } from '@/utils/images';
-import { Heart, Menu, Package, Search, ShoppingCart, User, X, Truck, LogOut, LayoutDashboard, LogIn } from 'lucide-react';
+import { Heart, Package, Search, ShoppingCart, User, Truck, LogOut, LayoutDashboard, LogIn } from 'lucide-react';
 import { useCart } from '@/context/CartContext';
 import { useAuth } from '@/context/AuthContext';
 import { useWishlist } from '@/context/WishlistContext';
@@ -29,6 +29,9 @@ export function Header({ route, onSignIn }: { route: Route; onSignIn: () => void
   useTypedPlaceholder(mobileLabel, catNames, 'text');
   const staticHint = `Search ${catNames[0] ?? 'jewellery'}…`;
   const [menuOpen, setMenuOpen] = useState(false);
+  const [menuMounted, setMenuMounted] = useState(false); // stays on screen a moment after closing so it can slide away
+  const [menuTop, setMenuTop] = useState(64);
+  const headerRef = useRef<HTMLElement>(null);
   const [searchOpen, setSearchOpen] = useState(false);
   const [acctOpen, setAcctOpen] = useState(false);
   // Phones: the full search bar shrinks into a search icon once the page is scrolled a little (and comes back at the top)
@@ -55,6 +58,21 @@ export function Header({ route, onSignIn }: { route: Route; onSignIn: () => void
   }, [acctOpen]);
 
   useEffect(() => { setMenuOpen(false); setSearchOpen(false); setAcctOpen(false); }, [route]);
+
+  // the menu opens under the header so the three lines can turn into the X right where the finger is
+  useEffect(() => {
+    if (menuOpen) {
+      setMenuTop(Math.round(headerRef.current?.getBoundingClientRect().bottom ?? 64));
+      setMenuMounted(true);
+      const prev = document.body.style.overflow;
+      document.body.style.overflow = 'hidden';
+      const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') setMenuOpen(false); };
+      window.addEventListener('keydown', esc);
+      return () => { document.body.style.overflow = prev; window.removeEventListener('keydown', esc); };
+    }
+    const t = window.setTimeout(() => setMenuMounted(false), 280);
+    return () => window.clearTimeout(t);
+  }, [menuOpen]);
 
   const submitSearch = (e: React.FormEvent) => {
     e.preventDefault();
@@ -97,10 +115,16 @@ export function Header({ route, onSignIn }: { route: Route; onSignIn: () => void
   );
 
   return (
-    <header className="sticky top-0 z-40">
+    <header ref={headerRef} className="sticky top-0 z-40">
       <div className="border-b border-cream-400 bg-cream-100">
         <div className="mx-auto flex h-16 max-w-7xl items-center gap-2 px-2 sm:px-6 lg:h-[76px] lg:gap-8 lg:px-8">
-          <button onClick={() => setMenuOpen(true)} className={`${iconBtn} lg:hidden`} aria-label="Open menu"><Menu className="h-6 w-6" /></button>
+          <button onClick={() => setMenuOpen((o) => !o)} className={`${iconBtn} lg:hidden`} aria-label={menuOpen ? 'Close menu' : 'Open menu'} aria-expanded={menuOpen}>
+            <span className="relative block h-6 w-6" aria-hidden>
+              <span className={`absolute left-[3px] top-[5px] h-[2px] w-[18px] rounded bg-ink transition-transform duration-300 ${menuOpen ? 'translate-y-[7px] rotate-45' : ''}`} />
+              <span className={`absolute left-[3px] top-[11px] h-[2px] w-[18px] rounded bg-ink transition-all duration-200 ${menuOpen ? 'scale-x-0 opacity-0' : ''}`} />
+              <span className={`absolute left-[3px] top-[17px] h-[2px] w-[18px] rounded bg-ink transition-transform duration-300 ${menuOpen ? '-translate-y-[7px] -rotate-45' : ''}`} />
+            </span>
+          </button>
 
           <a href="/" className="flex flex-1 items-center justify-center gap-3 lg:flex-none lg:justify-start" aria-label="Yaba's Imitation & Jewellery, home">
             <img src={LOGO_PATH} alt="" className="hidden h-11 w-11 rounded-full object-cover ring-1 ring-cream-400 sm:block" onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }} />
@@ -157,22 +181,18 @@ export function Header({ route, onSignIn }: { route: Route; onSignIn: () => void
         <SearchOverlay open={searchOpen} onClose={() => setSearchOpen(false)} />
       </div>
       
-      {/* Mobile menu */}
-      {menuOpen && (
-        <div className="fixed inset-0 z-[60] lg:hidden" role="dialog" aria-modal="true" aria-label="Menu">
-          <div className="absolute inset-0 bg-ink/60" onClick={() => setMenuOpen(false)} />
-          <aside className="jaali-teal absolute inset-y-0 left-0 flex w-[84%] max-w-[340px] flex-col text-cream-100 animate-slide-in-left">
-            <div className="flex items-center justify-between border-b border-gold-400/30 px-4 py-3">
-              <span className="font-display text-xl tracking-[0.12em] text-gold-200">YABA&apos;S</span>
-              <button onClick={() => setMenuOpen(false)} className={iconBtn} aria-label="Close menu"><X className="h-6 w-6" /></button>
-            </div>
+      {/* Mobile menu: opens under the header; the three lines above turn into the X, the list drops in one by one */}
+      {menuMounted && (
+        <div className="fixed inset-x-0 bottom-0 z-[60] lg:hidden" style={{ top: menuTop }} role="dialog" aria-modal="true" aria-label="Menu">
+          <div className={`absolute inset-0 bg-ink/60 ${menuOpen ? 'menu-fade-in' : 'menu-fade-out'}`} onClick={() => setMenuOpen(false)} />
+          <aside className={`jaali-teal absolute inset-y-0 left-0 flex w-[84%] max-w-[340px] flex-col text-cream-100 ${menuOpen ? 'animate-slide-in-left' : 'menu-slide-out'}`}>
             <nav className="flex-1 overflow-y-auto px-2 py-3">
-              {[...NAV, { label: 'Wishlist', href: '/wishlist', match: 'wishlist' }, { label: 'My orders', href: '/orders', match: 'orders' }].map((n) => (
-                <a key={n.label} href={n.href} className="block rounded px-4 py-3.5 font-display text-sm tracking-[0.12em] hover:bg-white/10">{n.label.toUpperCase()}</a>
+              {[...NAV, { label: 'Wishlist', href: '/wishlist', match: 'wishlist' }, { label: 'My orders', href: '/orders', match: 'orders' }].map((n, i) => (
+                <a key={n.label} href={n.href} style={{ animationDelay: `${120 + i * 70}ms` }} className="menu-item block rounded px-4 py-3.5 font-display text-sm tracking-[0.12em] hover:bg-white/10">{n.label.toUpperCase()}</a>
               ))}
-              {isAdmin && <a href="/admin" className="block rounded px-4 py-3.5 font-display text-sm tracking-[0.12em] text-gold-200 hover:bg-white/10">ADMIN PANEL</a>}
+              {isAdmin && <a href="/admin" style={{ animationDelay: `${120 + NAV.length * 70 + 140}ms` }} className="menu-item block rounded px-4 py-3.5 font-display text-sm tracking-[0.12em] text-gold-200 hover:bg-white/10">ADMIN PANEL</a>}
             </nav>
-            <div className="border-t border-gold-400/30 p-4">
+            <div className="menu-item border-t border-gold-400/30 p-4" style={{ animationDelay: `${120 + (NAV.length + 2) * 70}ms` }}>
               {signedIn
                 ? <button onClick={() => { void signOut(); setMenuOpen(false); }} className="min-h-11 w-full rounded border border-gold-400/60 text-sm text-gold-200">Sign out</button>
                 : <button onClick={() => { setMenuOpen(false); onSignIn(); }} className="min-h-11 w-full rounded bg-gold-400 text-sm font-medium text-ink">Sign in / Create account</button>}

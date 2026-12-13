@@ -136,3 +136,13 @@ button.font-display, a.font-display, label.font-display, summary.font-display, s
 @keyframes peek-shrink{to{transform:scale(.55);opacity:.3}}
 @keyframes peek-pop{from{transform:scale(.55);opacity:.4}}
 @media (prefers-reduced-motion:reduce){.peek-backdrop,.peek-img,.peek-out,.peek-img-out{animation:none}}
+
+/* Mobile menu: each link drops in from above, one after the other */
+.menu-item{opacity:0;animation:menu-item .35s ease-out forwards}
+@keyframes menu-item{from{opacity:0;transform:translateY(-14px)}to{opacity:1;transform:none}}
+.menu-fade-in{animation:menu-fade .25s ease-out}
+.menu-fade-out{animation:menu-fade .25s ease-in reverse forwards}
+@keyframes menu-fade{from{opacity:0}}
+.menu-slide-out{animation:menu-slide-out .25s ease-in forwards}
+@keyframes menu-slide-out{to{transform:translateX(-100%)}}
+@media (prefers-reduced-motion:reduce){.menu-item{opacity:1;animation:none}.menu-fade-in,.menu-fade-out,.menu-slide-out{animation:none}}
