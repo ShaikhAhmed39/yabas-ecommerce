@@ -84,7 +84,7 @@ export function Header({ route, onSignIn }: { route: Route; onSignIn: () => void
     ? products.filter((p) => p.title.toLowerCase().includes(q.trim().toLowerCase())).slice(0, 5)
     : [];
 
-  const iconBtn = 'relative grid h-11 w-11 place-items-center rounded-full text-ink transition-colors hover:bg-black/5';
+  const iconBtn = 'relative grid h-11 w-11 place-items-center rounded-full text-ink transition-colors [@media(hover:hover)]:hover:bg-black/5 outline-none focus-visible:ring-2 focus-visible:ring-gold-600';
   const badge = 'absolute right-0.5 top-0.5 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-onyx-300 px-1 text-[10px] font-semibold text-white';
 
   const searchBox = (
