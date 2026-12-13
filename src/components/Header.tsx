@@ -115,14 +115,14 @@ export function Header({ route, onSignIn }: { route: Route; onSignIn: () => void
   );
 
   return (
-    <header ref={headerRef} className="sticky top-0 z-40">
+    <header ref={headerRef} className={`sticky top-0 ${menuMounted ? 'z-[60]' : 'z-40'}`}>
       <div className="border-b border-cream-400 bg-cream-100">
         <div className="mx-auto flex h-16 max-w-7xl items-center gap-2 px-2 sm:px-6 lg:h-[76px] lg:gap-8 lg:px-8">
-          <button onClick={() => setMenuOpen((o) => !o)} className={`${iconBtn} lg:hidden`} aria-label={menuOpen ? 'Close menu' : 'Open menu'} aria-expanded={menuOpen}>
+          <button onClick={() => setMenuOpen((o) => !o)} className={`${iconBtn} z-[2] lg:hidden`} aria-label={menuOpen ? 'Close menu' : 'Open menu'} aria-expanded={menuOpen}>
             <span className="relative block h-6 w-6" aria-hidden>
-              <span className={`absolute left-[3px] top-[5px] h-[2px] w-[18px] rounded bg-ink transition-transform duration-300 ${menuOpen ? 'translate-y-[7px] rotate-45' : ''}`} />
-              <span className={`absolute left-[3px] top-[11px] h-[2px] w-[18px] rounded bg-ink transition-all duration-200 ${menuOpen ? 'scale-x-0 opacity-0' : ''}`} />
-              <span className={`absolute left-[3px] top-[17px] h-[2px] w-[18px] rounded bg-ink transition-transform duration-300 ${menuOpen ? '-translate-y-[7px] -rotate-45' : ''}`} />
+              <span className={`absolute left-[3px] top-[5px] h-[2px] w-[18px] rounded bg-ink transition-all duration-300 ${menuOpen ? '!bg-white translate-y-[7px] rotate-45' : ''}`} />
+              <span className={`absolute left-[3px] top-[11px] h-[2px] w-[18px] rounded bg-ink transition-all duration-200 ${menuOpen ? 'scale-x-0 bg-white opacity-0' : ''}`} />
+              <span className={`absolute left-[3px] top-[17px] h-[2px] w-[18px] rounded bg-ink transition-all duration-300 ${menuOpen ? '!bg-white -translate-y-[7px] -rotate-45' : ''}`} />
             </span>
           </button>
 
@@ -183,9 +183,9 @@ export function Header({ route, onSignIn }: { route: Route; onSignIn: () => void
       
       {/* Mobile menu: opens under the header; the three lines above turn into the X, the list drops in one by one */}
       {menuMounted && (
-        <div className="fixed inset-x-0 bottom-0 z-[60] lg:hidden" style={{ top: menuTop }} role="dialog" aria-modal="true" aria-label="Menu">
+        <div className="fixed inset-0 z-[1] lg:hidden" role="dialog" aria-modal="true" aria-label="Menu">
           <div className={`absolute inset-0 bg-ink/60 ${menuOpen ? 'menu-fade-in' : 'menu-fade-out'}`} onClick={() => setMenuOpen(false)} />
-          <aside className={`jaali-teal absolute inset-y-0 left-0 flex w-[84%] max-w-[340px] flex-col text-cream-100 ${menuOpen ? 'animate-slide-in-left' : 'menu-slide-out'}`}>
+          <aside style={{ paddingTop: menuTop }} className={`jaali-teal absolute inset-y-0 left-0 flex w-[84%] max-w-[340px] flex-col text-cream-100 ${menuOpen ? 'animate-slide-in-left' : 'menu-slide-out'}`}>
             <nav className="flex-1 overflow-y-auto px-2 py-3">
               {[...NAV, { label: 'Wishlist', href: '/wishlist', match: 'wishlist' }, { label: 'My orders', href: '/orders', match: 'orders' }].map((n, i) => (
                 <a key={n.label} href={n.href} style={{ animationDelay: `${120 + i * 70}ms` }} className="menu-item block rounded px-4 py-3.5 font-display text-sm tracking-[0.12em] hover:bg-white/10">{n.label.toUpperCase()}</a>
