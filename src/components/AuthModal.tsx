@@ -162,7 +162,7 @@ export function AuthModal({ open, onClose, title }: AuthModalProps) {
 
       <div className="relative max-h-[92dvh] w-full max-w-[420px] overflow-y-auto rounded-t-2xl bg-white shadow-medium animate-scale-in [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:rounded-2xl">
         {!recovering && (
-          <button onClick={onClose} aria-label="Close" className="absolute right-3 top-3 grid h-10 w-10 place-items-center rounded-full text-ink/70 hover:bg-black/5 hover:text-ink">
+          <button onClick={onClose} aria-label="Close" className="absolute right-3 top-3 grid h-10 w-10 place-items-center rounded-full text-ink/70 [@media(hover:hover)]:hover:bg-black/5 hover:text-ink">
             <X className="h-5 w-5" />
           </button>
         )}

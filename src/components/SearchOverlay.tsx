@@ -49,7 +49,7 @@ export function SearchOverlay({ open, onClose }: { open: boolean; onClose: () =>
   return (
     <div className="fixed inset-0 z-[130] overflow-y-auto bg-white animate-fade-in" role="dialog" aria-modal="true" aria-label="Search">
       <form onSubmit={submit} role="search" className="sticky top-0 z-10 flex items-center gap-2 border-b border-cream-400 bg-white px-3 py-3">
-        <button type="button" onClick={onClose} aria-label="Close search" className="grid h-11 w-11 shrink-0 place-items-center rounded-full text-ink hover:bg-black/5"><ArrowLeft className="h-6 w-6" /></button>
+        <button type="button" onClick={onClose} aria-label="Close search" className="grid h-11 w-11 shrink-0 place-items-center rounded-full text-ink [@media(hover:hover)]:hover:bg-black/5"><ArrowLeft className="h-6 w-6" /></button>
         <div className="relative flex-1">
           <input
             ref={input}

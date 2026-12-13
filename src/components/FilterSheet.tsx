@@ -51,7 +51,7 @@ export function FilterSheet({ open, onClose, products, categories, occasions, ap
       <div className="relative flex max-h-[90dvh] w-full max-w-lg flex-col overflow-hidden rounded-t-2xl bg-white shadow-medium sm:rounded-2xl">
         <div className="flex items-center justify-between border-b border-gold-500/25 px-5 py-3">
           <h2 className="font-display text-lg tracking-[0.08em] text-onyx-300">Sort &amp; filter</h2>
-          <button ref={closeBtn} type="button" onClick={onClose} aria-label="Close" className="grid h-11 w-11 place-items-center rounded-full hover:bg-black/5"><X className="h-5 w-5" /></button>
+          <button ref={closeBtn} type="button" onClick={onClose} aria-label="Close" className="grid h-11 w-11 place-items-center rounded-full [@media(hover:hover)]:hover:bg-black/5"><X className="h-5 w-5" /></button>
         </div>
 
         <div className="flex-1 space-y-6 overflow-y-auto px-5 py-4">
