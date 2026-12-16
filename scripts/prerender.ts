@@ -79,8 +79,8 @@ function buildPages(products: Product[], cfg: StoreConfig): Page[] {
   pages.push({
     urlPath: '/', title: "Yaba's Imitation & Jewellery | Gold-Plated Necklaces, Bangles & Bridal Sets, Mumbai",
     description: "Gold-plated (1 gram gold) necklaces, bangles, earrings and bridal sets from Mira Road, Mumbai. Imitation jewellery for weddings, festivals and daily wear, delivered across India.",
-    jsonLd: organizationSchema(cfg),
-    body: `${nav()}<main><h1>${esc(BRAND)}: gold-plated jewellery from Mumbai</h1><p>Necklaces, bangles, earrings and bridal sets in 1-gram gold-plated imitation jewellery, made for weddings, festivals and daily wear. Delivered across India with ${esc(cfg.delivery_estimate ? `${cfg.delivery_estimate}-day` : 'tracked')} shipping and 7-day returns.</p><h2>Shop by category</h2><ul>${cats.map((c) => `<li><a href="${collectionHref(c)}">${esc(c)}</a></li>`).join('')}</ul><h2>Available now</h2>${productList(inStock.slice(0, 12))}</main>${footer(cats)}`,
+    jsonLd: [...organizationSchema(cfg), faqSchema(collectionFaqs('All', cfg))],
+    body: `${nav()}<main><h1>${esc(BRAND)}: gold-plated jewellery from Mumbai</h1><p>Necklaces, bangles, earrings and bridal sets in 1-gram gold-plated imitation jewellery, made for weddings, festivals and daily wear. Delivered across India with ${esc(cfg.delivery_estimate ? `${cfg.delivery_estimate}-day` : 'tracked')} shipping and 7-day returns.</p><h2>Shop by category</h2><ul>${cats.map((c) => `<li><a href="${collectionHref(c)}">${esc(c)}</a></li>`).join('')}</ul><h2>Available now</h2>${productList(inStock.slice(0, 12))}<section><h2>Frequently asked questions</h2>${collectionFaqs('All', cfg).map((f) => `<h3>${esc(f.q)}</h3><p>${esc(f.a)}</p>`).join('')}</section></main>${footer(cats)}`,
   });
 
   const shopIntro = `Shop ${products.length} pieces of gold-plated jewellery from Yaba's Imitation & Jewellery, Mira Road, Mumbai.`;
