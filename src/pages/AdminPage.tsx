@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Activity, Coins, FileText, Gift, Image as ImageIcon, Layers, LayoutDashboard, Megaphone, LogOut, Menu, Package, ListChecks, Settings, ShoppingBag, Star, Store, Tag, Undo2, X } from 'lucide-react';
+import { Activity, Coins, FileText, Gift, Image as ImageIcon, Layers, LayoutDashboard, Link2, Megaphone, LogOut, Menu, Package, ListChecks, Settings, ShoppingBag, Star, Store, Tag, Undo2, X } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { DashboardPanel } from '@/components/admin/DashboardPanel';
 import { OrdersPanel } from '@/components/admin/OrdersPanel';
@@ -14,6 +14,7 @@ import { GoldRatePanel } from '@/components/admin/GoldRatePanel';
 import { HealthPanel } from '@/components/admin/HealthPanel';
 import { ReviewsPanel } from '@/components/admin/ReviewsPanel';
 import { BannersPanel } from '@/components/admin/BannersPanel';
+import { FooterLinksPanel } from '@/components/admin/FooterLinksPanel';
 import { PopupsPanel } from '@/components/admin/PopupsPanel';
 import { ListingQualityPanel } from '@/components/admin/ListingQualityPanel';
 
@@ -26,6 +27,7 @@ const SECTIONS = [
   { id: 'listing', title: 'Listing quality', icon: ListChecks, hint: 'What each product still needs to rank higher' },
   { id: 'catalog', title: 'Categories', icon: Layers, hint: 'Add or remove categories, sub-categories and occasions' },
   { id: 'hero', title: 'Home banner', icon: ImageIcon, hint: 'Pictures and videos at the top of the home page' },
+  { id: 'footerlinks', title: 'Footer links', icon: Link2, hint: 'Popular searches shown at the bottom of the site' },
   { id: 'popups', title: 'Popups', icon: Megaphone, hint: 'Coupon and free-gift popups on the site' },
   { id: 'coupons', title: 'Coupons', icon: Tag, hint: 'Discount codes' },
   { id: 'scratch', title: 'Scratch cards', icon: Gift, hint: 'Rewards after purchase' },
@@ -93,6 +95,7 @@ export function AdminPage({ onNavigate }: { onNavigate: (page: 'storefront') => 
         {tab === 'catalog' && <CatalogPanel />}
         {tab === 'hero' && <BannersPanel />}
         {tab === 'popups' && <PopupsPanel />}
+        {tab === 'footerlinks' && <FooterLinksPanel />}
         {tab === 'coupons' && <CouponsPanel />}
         {tab === 'scratch' && <ScratchPanel />}
         {tab === 'reports' && <ReportsPanel />}
