@@ -4,6 +4,7 @@ import { useStoreConfig } from '@/lib/storeConfig';
 import { POLICY_LINKS, SHOP_DEFAULTS } from '@/lib/policies';
 import { WhatsAppIcon } from '@/components/icons';
 import { shopHref } from '@/lib/router';
+import { useFooterLinks } from '@/lib/footerLinks';
 
 const LOGO_PATH = '/yabas_logo.png';
 const link = 'text-cream-200/85 transition-colors hover:text-gold-300';
@@ -13,6 +14,7 @@ export function Footer() {
   const { isAdmin } = useAuth();
   const { config, whatsappLink } = useStoreConfig();
   const phone = config.support_phone || SHOP_DEFAULTS.support_phone;
+  const popular = useFooterLinks();
   const wa = whatsappLink() ?? `https://wa.me/91${SHOP_DEFAULTS.whatsapp_number}`;
 
   return (
@@ -68,6 +70,26 @@ export function Footer() {
             </ul>
           </div>
         </div>
+        {popular.length > 0 && (
+          <nav aria-label="Popular searches" className="border-t border-gold-400/25">
+            <div className="mx-auto max-w-7xl px-5 py-8 sm:px-6 lg:px-8">
+              <h2 className="font-display text-lg tracking-[0.1em] text-gold-200">POPULAR SEARCHES</h2>
+              {popular.map((g) => (
+                <div key={g.name} className="mt-5">
+                  <h3 className="font-display text-xs tracking-[0.16em] text-cream-100">{g.name.toUpperCase()}</h3>
+                  <ul className="mt-2 flex flex-wrap">
+                    {g.links.map((l, i) => (
+                      <li key={l.id} className="flex items-center">
+                        <a href={l.link_url} className="inline-flex min-h-11 items-center text-[13px] uppercase tracking-wide text-cream-200/80 transition-colors hover:text-gold-300 sm:min-h-9">{l.label}</a>
+                        {i < g.links.length - 1 && <span className="mx-3 h-3.5 w-px bg-gold-400/40" aria-hidden />}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
+          </nav>
+        )}
         <div className="border-t border-gold-400/25">
           <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-3 px-5 py-5 text-center text-sm text-cream-300/80 sm:flex-row sm:px-6 sm:text-left lg:px-8">
             <p>© {new Date().getFullYear()} {config.legal_name || "Yaba's Imitation & Jewellery"}{config.gstin ? ` · GSTIN ${config.gstin}` : ''}</p>
