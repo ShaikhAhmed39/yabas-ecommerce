@@ -18,6 +18,7 @@ import { ReturnRequestForm } from '@/components/ReturnRequestForm';
 import { HomePage } from '@/pages/HomePage';
 import { ShopPage } from '@/pages/ShopPage';
 import { ProductPage } from '@/pages/ProductPage';
+import { TopicPage } from '@/pages/TopicPage';
 import { CheckoutPage } from '@/pages/CheckoutPage';
 import { TrackOrderPage } from '@/pages/TrackOrderPage';
 import { WishlistPage } from '@/pages/WishlistPage';
@@ -77,6 +78,7 @@ function Shell() {
   switch (route.name) {
     case 'shop': page = <ShopPage category={route.category} q={route.q} />; break;
     case 'product': page = <ProductPage id={route.id} />; break;
+    case 'topic': page = <TopicPage slug={route.slug} />; break;
     case 'track': page = <TrackOrderPage initialOrder={route.order} />; break;
     case 'wishlist': page = <WishlistPage />; break;
     case 'orders':
