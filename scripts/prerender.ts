@@ -17,6 +17,7 @@ import { collectionHref, productHref } from '../src/lib/router';
 import { productImages } from '../src/utils/images';
 import { seoRobots, seoTitle } from '../src/lib/seo';
 import { POLICY_LINKS } from '../src/lib/policies';
+import { buildTopics, type Topic } from '../src/lib/topics';
 
 const DIST = path.resolve('dist');
 const SB_URL = process.env.VITE_SUPABASE_URL;
@@ -102,6 +103,16 @@ function buildPages(products: Product[], cfg: StoreConfig): Page[] {
     });
   }
 
+  for (const t of buildTopics(products, cfg)) {
+    pages.push({
+      urlPath: t.path, title: t.seoTitle, description: t.description,
+      jsonLd: t.kind === 'place'
+        ? [organizationSchema(cfg)[0], breadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Shop in Mira Road', path: t.path }])]
+        : [collectionSchema(t.title, t.path, t.intro[0], t.products), breadcrumbSchema([{ name: 'Home', path: '/' }, { name: t.title, path: t.path }])],
+      body: `${nav(crumbs([{ name: 'Home', path: '/' }, { name: t.title }]))}<main><h1>${esc(t.title)}</h1>${t.intro.map((x) => `<p>${esc(x)}</p>`).join('')}${productList(t.products)}<h2>More ways to shop</h2><ul>${t.links.map((l) => `<li><a href="${l.href}">${esc(l.label)}</a></li>`).join('')}</ul></main>${footer(cats)}`,
+    });
+  }
+
   for (const p of products) {
     const specs = productSpecs(p);
     const related = [...products.filter((o) => o.id !== p.id && o.category === p.category && o.stock > 0), ...products.filter((o) => o.id !== p.id && o.category !== p.category && o.stock > 0)].slice(0, 4);
@@ -116,10 +127,11 @@ function buildPages(products: Product[], cfg: StoreConfig): Page[] {
   return pages;
 }
 
-function writeSitemap(products: Product[], cats: string[]) {
+function writeSitemap(products: Product[], cats: string[], topics: Topic[]) {
   const url = (loc: string, lastmod: string | null, extra = '') => `  <url><loc>${abs(loc)}</loc>${lastmod ? `<lastmod>${lastmod}</lastmod>` : ''}${extra}</url>`;
   const latest = products.reduce((m, p) => (p.updated_at > m ? p.updated_at : m), '').slice(0, 10) || null;
   const lines = [url('/', latest), url('/shop', latest), ...cats.map((c) => url(collectionHref(c), latest))];
+  for (const t of topics) lines.push(url(t.path, latest));
   for (const p of products) {
     const imgs = productImages(p).slice(0, 5).map((i) => `<image:image><image:loc>${esc(i)}</image:loc><image:title>${esc(p.title)}</image:title></image:image>`).join('');
     lines.push(url(productHref(p), p.updated_at.slice(0, 10), imgs));
@@ -128,12 +140,13 @@ function writeSitemap(products: Product[], cats: string[]) {
   fs.writeFileSync(path.join(DIST, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n${lines.join('\n')}\n</urlset>\n`);
 }
 
-function writeLlms(products: Product[], cats: string[], cfg: StoreConfig) {
+function writeLlms(products: Product[], cats: string[], cfg: StoreConfig, topics: Topic[]) {
   const header = `# ${BRAND}\n\n> Gold-plated (1 gram gold) imitation jewellery from Mira Road, Mumbai, sold online across India at ${SITE_URL}. Necklaces, bangles, earrings and bridal sets for weddings, festivals and daily wear. The pieces are imitation jewellery with a gold-plated finish: not solid gold and not hallmarked.\n`;
   const policies = `## Policies\n${(['shipping', 'returns', 'cancellation', 'care', 'contact'] as const).map((k) => `- [${POLICY_LINKS[k].label}](${abs(POLICY_LINKS[k].href)})`).join('\n')}\n`;
   const collections = `## Collections\n${cats.map((c) => { const l = products.filter((p) => p.category === c); return `- [${c}](${abs(collectionHref(c))}): ${l.length} ${l.length === 1 ? 'piece' : 'pieces'} from ${inr(Math.min(...l.map((p) => p.selling_price)))}`; }).join('\n')}\n`;
+  const guides = `## Shop pages\n${topics.map((t) => `- [${t.title}](${abs(t.path)}): ${t.kind === 'place' ? 'address, phone and what you can buy in the shop' : `${t.products.length} pieces`}`).join('\n')}\n`;
   const short = `## Products\n${products.map((p) => `- [${p.title}](${abs(productHref(p))}): ${inr(p.selling_price)}, ${p.stock > 0 ? 'in stock' : 'sold out'}. ${[p.category, p.sub_category, p.occasion_wear].filter(Boolean).join(', ')}.`).join('\n')}\n`;
-  fs.writeFileSync(path.join(DIST, 'llms.txt'), `${header}\n${collections}\n${short}\n${policies}`);
+  fs.writeFileSync(path.join(DIST, 'llms.txt'), `${header}\n${collections}\n${guides}\n${short}\n${policies}`);
   const full = products.map((p) => `### ${p.title}\nURL: ${abs(productHref(p))}\n${productSummary(p, cfg)}\n${productSpecs(p).map(([k, v]) => `- ${k}: ${v}`).join('\n')}\n`).join('\n');
   fs.writeFileSync(path.join(DIST, 'llms-full.txt'), `${header}\n${collections}\n## Product details\n\n${full}\n${policies}`);
 }
@@ -222,12 +235,13 @@ async function main() {
     fs.mkdirSync(path.dirname(file), { recursive: true });
     fs.writeFileSync(file, render(template, page));
   }
-  writeSitemap(products, cats);
+  const topics = buildTopics(products, cfg);
+  writeSitemap(products, cats, topics);
   // lets the 30-minute checker (GitHub Action) know which shop changes this build already contains
   fs.writeFileSync(path.join(DIST, 'build-info.json'), JSON.stringify({ built_at: new Date().toISOString(), latest_product_update: products.reduce((m, p) => (p.updated_at > m ? p.updated_at : m), ''), products: products.length }));
   fs.writeFileSync(path.join(DIST, 'catalog.json'), JSON.stringify(products));
   fs.writeFileSync(path.join(DIST, 'reviews.json'), JSON.stringify(REVIEWS));
-  writeLlms(products, cats, cfg);
+  writeLlms(products, cats, cfg, topics);
   writeMerchantFeed(products, cfg);
   console.log(`[prerender] wrote ${pages.length} pages, sitemap.xml, llms.txt, llms-full.txt, feeds/google-products.xml`);
   await indexNow(pages.map((p) => abs(p.urlPath)));

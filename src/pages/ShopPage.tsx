@@ -11,6 +11,7 @@ import { useStoreConfig } from '@/lib/storeConfig';
 import { useSeo } from '@/lib/seo';
 import { breadcrumbSchema, collectionFaqs, collectionSchema, faqSchema } from '@/lib/schema';
 import { formatINR } from '@/utils/format';
+import { buildTopics, topicsForCategory } from '@/lib/topics';
 
 const PAGE = 12; // pieces shown at first; "Show more" adds another 12
 
@@ -38,6 +39,7 @@ export function ShopPage({ category: rawCategory, q }: { category: string; q: st
   const { config } = useStoreConfig();
   const inCategory = useMemo(() => products.filter((p) => category === 'All' || p.category === category), [products, category]);
   const faqs = useMemo(() => collectionFaqs(category, config), [category, config]);
+  const moreTopics = useMemo(() => topicsForCategory(buildTopics(products, config), category), [products, config, category]);
   const label = category === 'All' ? 'Gold-Plated Jewellery' : `Gold-Plated ${category}`;
   const cheapest = inCategory.length ? Math.min(...inCategory.map((p) => p.selling_price)) : 0;
   const intro = inCategory.length
@@ -123,6 +125,15 @@ export function ShopPage({ category: rawCategory, q }: { category: string; q: st
           </>
         )}
       </Section>
+
+      {!q && !loading && moreTopics.length > 0 && (
+        <Section className="mt-10">
+          <h2 className="font-display text-lg tracking-[0.06em] text-onyx-300">More ways to shop</h2>
+          <ul className="mt-3 flex flex-wrap gap-2">
+            {moreTopics.map((t) => <li key={t.path}><a href={t.path} className="inline-flex min-h-11 items-center rounded-full border border-gold-500/60 px-4 text-sm text-onyx-300 hover:bg-cream-200">{t.title}</a></li>)}
+          </ul>
+        </Section>
+      )}
 
       {!q && !loading && inCategory.length > 0 && (
         <Section className="mt-12">

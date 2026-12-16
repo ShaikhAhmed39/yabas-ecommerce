@@ -8,6 +8,7 @@ export type Route =
   | { name: 'notfound' }
   | { name: 'shop'; category: string; q: string }
   | { name: 'product'; id: string }
+  | { name: 'topic'; slug: string }
   | { name: 'checkout' }
   | { name: 'track'; order?: string }
   | { name: 'wishlist' }
@@ -29,7 +30,7 @@ export const shopHref = (category = 'All', q = '') => {
 };
 
 /** Paths the single-page app handles itself. Anything else (policy pages, files) is a normal page load. */
-const APP_PATH = /^\/($|shop|collections\/|products\/|checkout|track|wishlist|orders|my-orders|return|return-request|admin)/;
+const APP_PATH = /^\/($|shop|collections\/|products\/|jewellery\/|shop-in-mira-road|checkout|track|wishlist|orders|my-orders|return|return-request|admin)/;
 export const isAppPath = (pathname: string) => APP_PATH.test(pathname);
 
 export function parsePath(pathname: string, search: string): Route {
@@ -39,6 +40,8 @@ export function parsePath(pathname: string, search: string): Route {
     case 'shop': return { name: 'shop', category: params.get('cat') ?? 'All', q: params.get('q') ?? '' };
     case 'collections': return { name: 'shop', category: seg[1] ? decodeURIComponent(seg[1]) : 'All', q: params.get('q') ?? '' };
     case 'products': case 'product': return seg[1] ? { name: 'product', id: decodeURIComponent(seg[1]) } : { name: 'home' };
+    case 'jewellery': return seg[1] ? { name: 'topic', slug: decodeURIComponent(seg[1]) } : { name: 'shop', category: 'All', q: '' };
+    case 'shop-in-mira-road': return { name: 'topic', slug: 'mira-road' };
     case 'checkout': return { name: 'checkout' };
     case 'track': return { name: 'track', order: params.get('order') ?? undefined };
     case 'wishlist': return { name: 'wishlist' };
