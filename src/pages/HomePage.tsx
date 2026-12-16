@@ -11,7 +11,7 @@ import { OrnDivider, Section, SectionHead } from '@/components/ornaments';
 import { useProducts } from '@/context/ProductsContext';
 import { useStoreConfig } from '@/lib/storeConfig';
 import { useSeo } from '@/lib/seo';
-import { organizationSchema } from '@/lib/schema';
+import { collectionFaqs, faqSchema, organizationSchema } from '@/lib/schema';
 import { SHOP_DEFAULTS } from '@/lib/policies';
 import { shopHref } from '@/lib/router';
 import { formatINR } from '@/utils/format';
@@ -19,11 +19,12 @@ import { formatINR } from '@/utils/format';
 export function HomePage() {
   const { products, loading, error, refetch } = useProducts();
   const { config, num } = useStoreConfig();
+  const faqs = useMemo(() => collectionFaqs('All', config), [config]);
   useSeo({
     title: "Yaba's Imitation & Jewellery | Gold-Plated Necklaces, Bangles & Bridal Sets, Mumbai",
     description: "Gold-plated (1 gram gold) necklaces, bangles, earrings and bridal sets from Mira Road, Mumbai. Imitation jewellery for weddings, festivals and daily wear, delivered across India.",
     path: '/',
-    jsonLd: organizationSchema(config),
+    jsonLd: [...organizationSchema(config), faqSchema(faqs)],
   });
 
   const trending = useMemo(() => {
@@ -131,6 +132,20 @@ export function HomePage() {
       </Section>
 
       <About />
+
+      <Section className="py-10">
+        <section aria-labelledby="home-faq" className="mx-auto max-w-3xl">
+          <h2 id="home-faq" className="font-display text-2xl tracking-[0.06em] text-onyx-300">Frequently asked questions</h2>
+          <div className="mt-4 divide-y divide-gold-500/25 border-y border-gold-500/25">
+            {faqs.map((f) => (
+              <details key={f.q} className="group py-4">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-display text-[15px] tracking-wide text-onyx-300 [&::-webkit-details-marker]:hidden"><h3 className="inline">{f.q}</h3><span aria-hidden className="text-xl leading-none transition-transform group-open:rotate-45">+</span></summary>
+                <p className="mt-2 text-[15px] leading-7 text-ink/85">{f.a}</p>
+              </details>
+            ))}
+          </div>
+        </section>
+      </Section>
 
       <Section className="py-12">
         <SectionHead title="Visit our store" deva="हमारी दुकान" sub="See the pieces in person, try them on and get help choosing." />
