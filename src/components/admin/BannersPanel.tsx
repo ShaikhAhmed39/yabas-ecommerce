@@ -46,7 +46,7 @@ export function BannersPanel() {
   const setStyle = async (v: 'banners' | 'classic') => {
     setErr(null); setOkMsg(null);
     const { error } = await supabase.rpc('admin_set_store_config', { p_values: { hero_style: v } });
-    if (error) return setErr(/unknown setting/.test(error.message) ? 'This choice is not switched on yet. Ask Claude to switch it on.' : errorMessage(error));
+    if (error) return setErr(/unknown setting/.test(error.message) ? 'This choice is not switched on yet. Contact your developer to switch it on.' : errorMessage(error));
     await refresh(); setOkMsg('Saved. Your home page now uses this look.');
   };
   const [rows, setRows] = useState<Banner[] | null>(null);
@@ -64,7 +64,7 @@ export function BannersPanel() {
 
   const load = useCallback(async () => {
     const { data, error } = await supabase.from('hero_banners').select('*').order('sort_order').order('created_at');
-    if (error) { setErr(/hero_banners/.test(error.message) ? 'The banners feature is not switched on yet. Ask Claude to switch it on.' : errorMessage(error)); setRows([]); return; }
+    if (error) { setErr(/hero_banners/.test(error.message) ? 'The banners feature is not switched on yet. Contact your developer to switch it on.' : errorMessage(error)); setRows([]); return; }
     setRows((data ?? []) as Banner[]);
   }, []);
 
