@@ -124,7 +124,10 @@ button.font-display, a.font-display, label.font-display, summary.font-display, s
 .trend-track{animation:trend-slide var(--trend-dur,40s) linear infinite}
 .trend:hover .trend-track,.trend:active .trend-track,.trend:focus-within .trend-track{animation-play-state:paused}
 @keyframes trend-slide{to{transform:translateX(-50%)}}
-@media (prefers-reduced-motion:reduce){.trend-track{animation:none}.trend{overflow-x:auto}}
+/* cards hang in the air: a soft dark shadow under each one and a slow up-and-down drift */
+.float-card{filter:drop-shadow(0 14px 14px rgba(15,10,5,.38)) drop-shadow(0 3px 3px rgba(15,10,5,.25));animation:card-float 4.4s ease-in-out infinite}
+@keyframes card-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+@media (prefers-reduced-motion:reduce){.trend-track{animation:none}.trend{overflow-x:auto}.float-card{animation:none}}
 
 /* Press-and-hold photo peek on phones: grows out, then simply disappears when the finger lifts */
 .peek-backdrop{animation:peek-fade .15s ease-out}
