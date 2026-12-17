@@ -28,7 +28,7 @@ export function PopupsPanel() {
   useEffect(() => {
     void (async () => {
       const { data, error } = await supabase.from('site_popups').select('*');
-      if (error) { setErr(/site_popups/.test(error.message) ? 'Popups are not switched on yet. Ask Claude to switch them on.' : errorMessage(error)); setCoupon(BLANK('coupon')); setGift(BLANK('gift')); return; }
+      if (error) { setErr(/site_popups/.test(error.message) ? 'Popups are not switched on yet. Contact your developer to switch them on.' : errorMessage(error)); setCoupon(BLANK('coupon')); setGift(BLANK('gift')); return; }
       const rows = (data ?? []) as SitePopup[];
       setCoupon(rows.find((r) => r.kind === 'coupon') ?? BLANK('coupon'));
       setGift(rows.find((r) => r.kind === 'gift') ?? BLANK('gift'));

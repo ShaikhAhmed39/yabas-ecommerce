@@ -24,7 +24,7 @@ export function FooterLinksPanel() {
 
   const load = useCallback(async () => {
     const { data, error } = await supabase.from('footer_links').select('*').order('sort_order');
-    if (error) { setErr(/footer_links/.test(error.message) ? 'Footer links are not switched on yet. Ask Claude to switch them on.' : errorMessage(error)); setRows([]); return; }
+    if (error) { setErr(/footer_links/.test(error.message) ? 'Footer links are not switched on yet. Contact your developer to switch them on.' : errorMessage(error)); setRows([]); return; }
     setRows((data ?? []) as FooterLink[]);
   }, []);
 
