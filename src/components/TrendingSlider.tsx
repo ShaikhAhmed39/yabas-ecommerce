@@ -10,13 +10,13 @@ export function TrendingSlider({ products }: { products: Product[] }) {
   const copy = (hidden: boolean) => (
     <ul aria-hidden={hidden || undefined} className="flex flex-shrink-0 gap-3 pr-3">
       {products.map((p, i) => (
-        <TrendCard key={p.id} p={p} hidden={hidden} eager={i < 2} />
+        <TrendCard key={p.id} p={p} i={i} hidden={hidden} eager={i < 2} />
       ))}
     </ul>
   );
   // about 6 seconds per piece keeps the glide calm
   return (
-    <div className="trend overflow-hidden" role="region" aria-label="Trending pieces">
+    <div className="trend overflow-hidden pb-10 pt-4" role="region" aria-label="Trending pieces">
       <div className="trend-track flex w-max" style={{ ['--trend-dur' as string]: `${Math.max(products.length, 4) * 6}s` }}>
         {copy(false)}{copy(true)}
       </div>
@@ -24,11 +24,13 @@ export function TrendingSlider({ products }: { products: Product[] }) {
   );
 }
 
-function TrendCard({ p, hidden, eager }: { p: Product; hidden: boolean; eager: boolean }) {
+function TrendCard({ p, i, hidden, eager }: { p: Product; i: number; hidden: boolean; eager: boolean }) {
   const { bind, peek } = usePhotoPeek(imgVariant(p.image_url, 'md'), p.title);
   return (
     <li className="w-[44vw] flex-shrink-0 sm:w-56 lg:w-64">
       {peek}
+      {/* the shadow sits on this wrapper: a clipped shape would cut off its own shadow */}
+      <div className="float-card" style={{ animationDelay: `${(i % 4) * -1.1}s` }}>
       <a href={productHref(p)} tabIndex={hidden ? -1 : undefined} className="facet group relative block aspect-[3/4.2] bg-gold-500/70 p-[1.5px]" {...bind}>
         <span className="facet jewel-panel relative block h-full w-full overflow-hidden">
         <img src={imgVariant(p.image_url, 'md')} alt={hidden ? '' : p.title} width={600} height={750} loading={eager ? 'eager' : 'lazy'} decoding="async" draggable={false} className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
@@ -38,6 +40,7 @@ function TrendCard({ p, hidden, eager }: { p: Product; hidden: boolean; eager: b
         </span>
         </span>
       </a>
+      </div>
     </li>
   );
 }
