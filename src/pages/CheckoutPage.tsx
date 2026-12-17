@@ -8,6 +8,7 @@ import { useProducts } from '@/context/ProductsContext';
 import { useStoreConfig } from '@/lib/storeConfig';
 import { callFunction, errorMessage } from '@/lib/api';
 import { supabase } from '@/lib/supabase';
+import { track, gaItem } from '@/lib/analytics';
 import {
   INDIAN_STATES, lookupPincode, startRazorpayPayment, validateEmail, validateIndianMobile, validatePincodeFormat,
   type CheckoutCustomer,
@@ -69,6 +70,7 @@ export function CheckoutPage({ onSignIn }: { onSignIn: () => void }) {
   const requestRef = useRef<{ fp: string; id: string } | null>(null);
 
   useEffect(() => { if (!done) window.scrollTo({ top: 0 }); }, [step, done]);
+  useEffect(() => { if (items.length) track('begin_checkout', { currency: 'INR', value: totalPrice, items: items.map((i) => gaItem(i.product, i.quantity)) }); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { void ensureFresh(); }, [ensureFresh]); // live price and stock before paying
   useEffect(() => {
     try { localStorage.setItem(FORM_KEY, JSON.stringify(form)); } catch { /* ignore */ }
@@ -193,6 +195,7 @@ export function CheckoutPage({ onSignIn }: { onSignIn: () => void }) {
       const fp = JSON.stringify(payload);
       if (!requestRef.current || requestRef.current.fp !== fp) requestRef.current = { fp, id: crypto.randomUUID() };
       const email = form.email.trim().toLowerCase();
+      const gaItems = items.map((i) => gaItem(i.product, i.quantity));
       const snapshot = { items: items.reduce((n, i) => n + i.quantity, 0), total };
       await startRazorpayPayment({
         requestId: requestRef.current.id,
@@ -208,6 +211,7 @@ export function CheckoutPage({ onSignIn }: { onSignIn: () => void }) {
           onPaid: ({ orderId, orderNumber }) => {
             requestRef.current = null; clearCart(); setPaying(false);
             try { localStorage.removeItem('yabas-checkout-v1'); } catch { /* ignore */ }
+            track('purchase', { transaction_id: orderNumber ?? orderId, currency: 'INR', value: snapshot.total, items: gaItems });
             setDone({ orderId, orderNumber, email, ...snapshot });
           },
         },

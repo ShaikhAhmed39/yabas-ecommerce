@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import type { Product, CartItem } from '@/types';
 import { useProducts } from '@/context/ProductsContext';
+import { track, gaItem } from '@/lib/analytics';
 
 interface CartContextValue {
   items: CartItem[];
@@ -66,6 +67,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const addToCart = (product: Product, qty = 1) => {
     const limit = Math.min(product.stock, MAX_PER_PRODUCT);
     if (limit <= 0) return;
+    track('add_to_cart', { currency: 'INR', value: product.selling_price * qty, items: [gaItem(product, qty)] });
     setItems((prev) => {
       const existing = prev.find((i) => i.product.id === product.id);
       if (existing) {

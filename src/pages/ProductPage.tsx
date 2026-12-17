@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { track, gaItem } from '@/lib/analytics';
 import { ChevronRight, Heart, Minus, Plus, RotateCcw, Share2, ShieldCheck, Truck, Lock, MapPin } from 'lucide-react';
 import { ProductGallery } from '@/components/ProductGallery';
 import { ProductCard } from '@/components/ProductCard';
@@ -34,6 +35,7 @@ export function ProductPage({ id }: { id: string }) {
 
   // an old link (by id) is quietly moved to the clean address
   useEffect(() => { if (product?.slug && id !== product.slug) go(productHref(product), { replace: true }); }, [product, id]);
+  useEffect(() => { if (product?.id) track('view_item', { currency: 'INR', value: product.selling_price, items: [gaItem(product)] }); }, [product?.id]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { setQty(1); window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior }); }, [id]);
   // a missing piece must not be indexed as a page
   useSeo(!product && !loading ? { title: 'Piece not found', noindex: true } : null);
