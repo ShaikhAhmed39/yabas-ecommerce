@@ -26,7 +26,7 @@ export function CookieNotice() {
       {/* closing with the cross sends nothing to Google; we simply ask again next visit */}
       <button
         type="button" onClick={() => setOpen(false)} aria-label="Close"
-        className="absolute right-2 top-2 grid h-10 w-10 place-items-center rounded-full text-ink/60 transition-colors hover:text-ink sm:right-4 sm:top-1/2 sm:-translate-y-1/2 [@media(hover:hover)]:hover:bg-black/5"
+        className="absolute right-2 top-2 grid h-10 w-10 place-items-center rounded-full text-ink/60 transition-colors hover:text-ink sm:right-4 sm:top-3 [@media(hover:hover)]:hover:bg-black/5"
       ><X className="h-5 w-5" aria-hidden /></button>
       <div className="mx-auto flex max-w-7xl flex-col gap-4 sm:flex-row sm:items-center sm:justify-between sm:gap-8">
         <div className="sm:max-w-3xl">
