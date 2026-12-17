@@ -146,3 +146,7 @@ button.font-display, a.font-display, label.font-display, summary.font-display, s
 .menu-slide-out{animation:menu-slide-out .25s ease-in forwards}
 @keyframes menu-slide-out{to{transform:translateX(-100%)}}
 @media (prefers-reduced-motion:reduce){.menu-item{opacity:1;animation:none}.menu-fade-in,.menu-fade-out,.menu-slide-out{animation:none}}
+
+/* Gem-cut frame: corners cut like a faceted stone. The outer layer is the gold edge, the inner layer holds the photo. */
+.facet { clip-path: polygon(0 var(--cut,22px), var(--cut,22px) 0, calc(100% - var(--cut,22px)) 0, 100% var(--cut,22px), 100% calc(100% - var(--cut,22px)), calc(100% - var(--cut,22px)) 100%, var(--cut,22px) 100%, 0 calc(100% - var(--cut,22px))); }
+@media (min-width: 1024px) { .lg\:facet { clip-path: polygon(0 var(--cut,22px), var(--cut,22px) 0, calc(100% - var(--cut,22px)) 0, 100% var(--cut,22px), 100% calc(100% - var(--cut,22px)), calc(100% - var(--cut,22px)) 100%, var(--cut,22px) 100%, 0 calc(100% - var(--cut,22px))); } }

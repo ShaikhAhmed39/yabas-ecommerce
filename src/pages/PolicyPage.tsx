@@ -15,7 +15,7 @@ const policies = {
       ['7. How we protect it', "We use encrypted connections (HTTPS), keep access to orders limited to authorised staff, and use secure, well-known providers. No online system can be completely safe. If a personal data breach affects you, we will tell you and the Data Protection Board of India as the law requires."],
       ['8. Your rights', "You can ask us to: show you the personal data we hold about you; correct, complete or update it; erase it; stop using it where you gave consent (withdraw consent); or answer a complaint. You can also name another person to exercise these rights for you if you die or cannot act yourself.\nHow: write to our grievance officer at [GRIEVANCE EMAIL] or call [GRIEVANCE PHONE], with your order number or account e-mail so we can confirm it is you. We acknowledge within 48 hours and answer within 30 days. If you are not satisfied, you can complain to the Data Protection Board of India."],
       ['9. Children', "Our store is for adults. You must be 18 or older to create an account or place an order. We do not knowingly collect children's data. If you think a child has given us data, tell us and we will delete it."],
-      ['10. Cookies and browser storage', "We use only essential browser storage: to keep you signed in, remember your cart and wishlist, and make pages load faster. We do not use advertising cookies. If you tap Accept on our cookie notice, we also use Google Analytics 4 to count visits: which pages and pieces are viewed, what is added to the cart, whether an order was completed (order number and amount only), and your device type and approximate city. It never receives your name, phone number, e-mail or address. Google Analytics sets cookies named _ga and _ga_*. If you tap Decline, nothing is sent to Google. You can change your choice any time with “Cookie choices” at the bottom of the website, or by clearing your browser data. Google may process this data on servers outside India under its own privacy terms. Links to other websites are covered by their own policies."],
+      ['10. Cookies and browser storage', "We use only essential browser storage: to keep you signed in, remember your cart and wishlist, and make pages load faster. We do not use advertising cookies. If you tap Accept on our cookie notice, we also use Google Analytics 4 to count visits: which pages and pieces are viewed, what is added to the cart, whether an order was completed (order number and amount only), and your device type and approximate city. It never receives your name, phone number, e-mail or address. Google Analytics sets cookies named _ga and _ga_*. If you tap Decline, nothing is sent to Google. You can change your choice any time with “Cookie choices” at the bottom of the website, or by clearing your browser data. Google may process this data on servers outside India under its own privacy terms. The store map on our home page is shown by Google Maps, which may set its own cookies. Links to other websites are covered by their own policies."],
       ['11. Changes and contact', "When we change this policy we update the date above, and ask you to accept the new version at checkout if the change matters to you. Questions: [SUPPORT EMAIL] or [SUPPORT PHONE]."]
     ]
   },
@@ -77,7 +77,7 @@ const policies = {
   },
   '/contact-grievance': {
     title: 'Contact & Grievance', eyebrow: 'We are here to help', updated: '[EFFECTIVE DATE]', sections: [
-      ['1. Seller details', "Brand: Yaba's Jewelry. Legal seller name: [LEGAL BUSINESS NAME]. Address: [FULL BUSINESS ADDRESS]. Website: [WEBSITE URL]. GSTIN: [GSTIN]."],
+      ['1. Seller details', "Brand: Yaba's Jewellery. Legal seller name: [LEGAL BUSINESS NAME]. Address: [FULL BUSINESS ADDRESS]. Website: [WEBSITE URL]. GSTIN: [GSTIN]."],
       ['2. Customer care', "E-mail: [SUPPORT EMAIL]. Phone: [SUPPORT PHONE]. Hours: [DAYS AND HOURS]."],
       ['3. Grievance officer', "Name: [FULL NAME AND DESIGNATION]. E-mail: [GRIEVANCE EMAIL]. Phone: [GRIEVANCE PHONE]. Address: [ADDRESS]."],
       ['4. How we handle a complaint', "Write to the grievance officer with your order number and what went wrong. Please do not include passwords, OTPs or UPI PINs. We acknowledge your complaint within 48 hours, send you a copy of it as we recorded it, and aim to settle it within one month."],
@@ -107,9 +107,9 @@ export function PolicyPage() {
     <div className="min-h-screen bg-cream-100 text-onyx-300">
       <header className="border-b border-gold-400/25 bg-cream-100/95">
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-4 py-4 sm:px-6">
-          <a href="/" className="flex items-center gap-3" aria-label="Back to Yaba's Jewelry home">
-            <img src="/yabas_logo.png" alt="Yaba's Jewelry" className="h-10 w-10 rounded-full object-cover" onError={(e) => { (e.currentTarget as HTMLImageElement).style.display = 'none'; }} />
-            <span className="font-display text-lg font-bold">Yaba's <span className="text-gold-400">Jewelry</span></span>
+          <a href="/" className="flex items-center gap-3" aria-label="Back to Yaba's Jewellery home">
+            <img src="/yabas_logo.png" alt="Yaba's Jewellery" className="h-10 w-10 rounded-full object-cover" onError={(e) => { (e.currentTarget as HTMLImageElement).style.display = 'none'; }} />
+            <span className="font-display text-lg font-bold">Yaba's <span className="text-gold-400">Jewellery</span></span>
           </a>
           <a href="/" onClick={goBack} className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-onyx-300 transition hover:text-gold-400"><ArrowLeft size={16} /> Back to store</a>
         </div>
@@ -135,7 +135,7 @@ export function PolicyPage() {
           {Object.entries(policies).filter(([url]) => url !== path).map(([url, item]) => <a key={url} href={url} className="inline-flex min-h-11 items-center text-onyx-300/70 underline decoration-gold-400/60 underline-offset-4 hover:text-gold-500">{item.title}</a>)}
         </nav>
       </main>
-      <footer className="border-t border-gold-400/20 px-4 py-6 text-center text-xs text-onyx-300/60">© {new Date().getFullYear()} Yaba's Jewelry · Crafted with love in Mumbai</footer>
+      <footer className="border-t border-gold-400/20 px-4 py-6 text-center text-xs text-onyx-300/60">© {new Date().getFullYear()} Yaba's Jewellery · Crafted with love in Mumbai</footer>
     </div>
   );
 }

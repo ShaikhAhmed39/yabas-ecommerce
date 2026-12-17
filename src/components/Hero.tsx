@@ -28,7 +28,7 @@ type PublishedHeroSettings = {
   is_published: boolean;
 };
 
-/** Editorial hero: centred italic headline over a champagne wash, with the photos inside a hairline-gold arch.
+/** Editorial hero: centred italic headline over a champagne wash, with the photos inside a gem-cut frame.
  *  Photos or video come from Admin > Home banner (Cloudinary), exactly as before. */
 function ClassicHero({ feed }: { feed?: { images: string[]; video: string } }) {
   const [images, setImages] = useState<string[]>(() => { if (feed?.images.length) return feed.images; const saved = readList(CACHE_KEY); return saved.length ? saved : readList(FALLBACK_KEY).length ? readList(FALLBACK_KEY) : [PLACEHOLDER_IMG]; });
@@ -91,9 +91,9 @@ function ClassicHero({ feed }: { feed?: { images: string[]; video: string } }) {
           </div>
         </div>
 
-        <div className="order-1 -mx-5 w-auto max-w-none sm:-mx-8 lg:order-2 lg:mx-auto lg:w-full lg:max-w-[440px] lg:self-end" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
+        <div className="order-1 -mx-5 w-auto max-w-none sm:-mx-8 lg:order-2 lg:mx-auto lg:w-full lg:max-w-[440px] lg:self-center lg:pr-4" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
           <div
-            className="relative lg:animate-arch-rise lg:rounded-t-full lg:border lg:border-b-0 lg:border-[#A9844599] lg:p-3"
+            className="relative lg:animate-arch-rise"
             onTouchStart={(e) => { touchX.current = e.touches[0].clientX; }}
             onTouchEnd={(e) => {
               if (touchX.current === null || images.length < 2) return;
@@ -102,7 +102,8 @@ function ClassicHero({ feed }: { feed?: { images: string[]; video: string } }) {
               if (Math.abs(dx) > 40) (dx < 0 ? next : prev)();
             }}
           >
-            <div className="relative aspect-[5/6] w-full overflow-hidden bg-[#ECE2CF] sm:aspect-[16/10] lg:aspect-[4/5] lg:rounded-t-full lg:border lg:border-b-0 lg:border-[#A9844599]">
+            <div className="facet pointer-events-none absolute inset-0 hidden translate-x-4 translate-y-4 bg-gold-500/25 lg:block" aria-hidden />
+            <div className="lg:facet relative aspect-[5/6] w-full overflow-hidden bg-[#ECE2CF] sm:aspect-[16/10] lg:aspect-[4/5]" style={{ ['--cut' as string]: '34px' }}>
               {video ? (
                 <video src={video} autoPlay muted loop playsInline preload="metadata" className={media} />
               ) : (

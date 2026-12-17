@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Gift, SlidersHorizontal, ShieldCheck, RotateCcw, Truck, Lock, MapPin, Phone } from 'lucide-react';
+import { SlidersHorizontal, ArrowRight } from 'lucide-react';
 import { Hero } from '@/components/Hero';
 import { FilterSheet } from '@/components/FilterSheet';
 import { filterProducts, occasionList, type Filters } from '@/lib/shopFilter';
@@ -15,6 +15,7 @@ import { collectionFaqs, faqSchema, organizationSchema } from '@/lib/schema';
 import { SHOP_DEFAULTS } from '@/lib/policies';
 import { shopHref } from '@/lib/router';
 import { formatINR } from '@/utils/format';
+import { imgVariant } from '@/utils/images';
 
 export function HomePage() {
   const { products, loading, error, refetch } = useProducts();
@@ -26,6 +27,9 @@ export function HomePage() {
     path: '/',
     jsonLd: [...organizationSchema(config), faqSchema(faqs)],
   });
+
+  const mapQuery = encodeURIComponent(config.address || SHOP_DEFAULTS.address);
+  const giftPics = useMemo(() => products.filter((p) => p.stock > 0 && p.image_url).slice(0, 2), [products]);
 
   const trending = useMemo(() => {
     const inStock = products.filter((p) => p.stock > 0);
@@ -106,28 +110,34 @@ export function HomePage() {
         </Section>
       </section>
 
-      <Section className="py-8">
-        <div className="jaali-maroon grid grid-cols-2 gap-x-3 gap-y-6 px-4 py-7 text-center text-[12px] text-cream-100 sm:grid-cols-4 sm:text-sm">
-          {[
-            { i: Lock, t: 'Secure payments', d: 'UPI, cards and netbanking via Razorpay' },
-            { i: RotateCcw, t: '7-day returns', d: 'Raise it online from My orders' },
-            { i: Truck, t: 'Delivered across India', d: 'With tracking you can follow' },
-            { i: ShieldCheck, t: 'Honest descriptions', d: 'Material and finish stated on every piece' },
-          ].map((x) => (
-            <div key={x.t}><x.i className="mx-auto mb-2 h-6 w-6 text-gold-300" aria-hidden /><p className="font-display tracking-wide text-gold-100">{x.t}</p><p className="mx-auto mt-1 max-w-[180px] text-cream-200/85">{x.d}</p></div>
-          ))}
-        </div>
-      </Section>
-
-      <Section className="py-4">
-        <div className="relative overflow-hidden bg-onyx-300 px-6 py-8 text-cream-100 sm:px-12 sm:py-10">
-          <div className="relative z-10 max-w-md">
-            <p className="font-deva text-gold-200">उपहार</p>
-            <h2 className="font-display text-2xl tracking-wide text-gold-100 sm:text-3xl">Make it a gift</h2>
-            <p className="mt-2 text-sm text-cream-100/90 sm:text-base">Choose gift wrap and add a personal message at checkout. We include it with the parcel.</p>
-            <a href={shopHref()} className="mt-5 inline-flex min-h-11 items-center border border-gold-400 px-6 text-[11px] font-medium uppercase tracking-[0.2em] text-gold-100 hover:bg-white/10">Choose a gift</a>
+      <Section className="py-10">
+        <div className="relative grid items-center gap-8 border border-gold-500/40 bg-cream-200/60 p-6 sm:p-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-14">
+          <div className="relative mx-auto hidden h-[300px] w-full max-w-[340px] lg:block" aria-hidden>
+            {giftPics[0] && (
+              <div className="facet absolute left-0 top-0 h-[240px] w-[190px] bg-gold-500/70 p-[1.5px]" style={{ ['--cut' as string]: '24px' }}>
+                <img src={imgVariant(giftPics[0].image_url, 'md')} alt="" loading="lazy" decoding="async" className="facet h-full w-full object-cover" style={{ ['--cut' as string]: '24px' }} />
+              </div>
+            )}
+            {giftPics[1] && (
+              <div className="facet absolute bottom-0 right-0 h-[220px] w-[170px] bg-gold-500/70 p-[1.5px]" style={{ ['--cut' as string]: '24px' }}>
+                <img src={imgVariant(giftPics[1].image_url, 'md')} alt="" loading="lazy" decoding="async" className="facet h-full w-full object-cover" style={{ ['--cut' as string]: '24px' }} />
+              </div>
+            )}
           </div>
-          <Gift className="absolute -right-4 -top-4 h-44 w-44 text-gold-400/15 sm:right-8 sm:h-60 sm:w-60" aria-hidden />
+          <div>
+            <p className="font-deva text-gold-700">उपहार</p>
+            <h2 className="font-display text-2xl tracking-wide text-onyx-300 sm:text-3xl">Buying for someone else?</h2>
+            <p className="mt-2 max-w-xl text-[15px] leading-7 text-ink/75">Pick the piece, tick gift wrap at checkout and write a few words for them. We pack it nicely and include your message with the parcel.</p>
+            <ol className="mt-6 grid gap-4 sm:grid-cols-3">
+              {['Choose a piece', 'Tick gift wrap and add your message', 'Enter their address and we send it'].map((t, i) => (
+                <li key={t} className="flex items-start gap-3 border-t border-gold-500/50 pt-3">
+                  <span className="font-display text-2xl leading-none text-gold-700">{i + 1}</span>
+                  <span className="text-[14.5px] leading-6 text-ink">{t}</span>
+                </li>
+              ))}
+            </ol>
+            <a href={shopHref()} className="mt-7 inline-flex min-h-12 items-center gap-2 bg-onyx-300 px-8 text-[12px] font-medium uppercase tracking-[0.2em] text-white transition-colors hover:bg-onyx-200">Browse pieces <ArrowRight className="h-4 w-4" aria-hidden /></a>
+          </div>
         </div>
       </Section>
 
@@ -149,13 +159,16 @@ export function HomePage() {
 
       <Section className="py-12">
         <SectionHead title="Visit our store" deva="हमारी दुकान" sub="See the pieces in person, try them on and get help choosing." />
-        <div className="frame-gold mx-auto flex max-w-3xl flex-col gap-4 rounded-md bg-cream-50 p-6 sm:flex-row sm:items-start sm:justify-between">
-          <p className="flex items-start gap-3 text-[15px] text-ink"><MapPin className="mt-0.5 h-5 w-5 flex-shrink-0 text-gold-500" aria-hidden />{config.address || SHOP_DEFAULTS.address}</p>
-          <div className="flex flex-col gap-2 text-[15px]">
-            <a href={`tel:+91${config.support_phone || SHOP_DEFAULTS.support_phone}`} className="inline-flex min-h-11 items-center gap-2 text-onyx-300 hover:underline"><Phone className="h-4 w-4" aria-hidden />{config.support_phone || SHOP_DEFAULTS.support_phone}</a>
-            {config.map_url && <a href={config.map_url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center text-onyx-300 underline underline-offset-4">Open in Maps</a>}
-          </div>
+        <div className="mx-auto max-w-4xl border border-gold-500/50 p-1.5">
+          <iframe
+            title="Yaba's store on Google Maps" loading="lazy" referrerPolicy="no-referrer-when-downgrade"
+            src={`https://www.google.com/maps?q=${mapQuery}&output=embed`}
+            className="block h-[320px] w-full border-0 sm:h-[400px]"
+          />
         </div>
+        <p className="mt-3 text-center text-sm">
+          <a href={config.map_url || `https://www.google.com/maps/search/?api=1&query=${mapQuery}`} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center text-onyx-300 underline underline-offset-4">Get directions</a>
+        </p>
       </Section>
     </>
   );
