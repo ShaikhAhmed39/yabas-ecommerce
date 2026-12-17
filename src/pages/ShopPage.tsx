@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { track } from '@/lib/analytics';
 import { SlidersHorizontal, X } from 'lucide-react';
 import { ProductCard } from '@/components/ProductCard';
 import { FilterSheet } from '@/components/FilterSheet';
@@ -18,6 +19,7 @@ const PAGE = 12; // pieces shown at first; "Show more" adds another 12
 export function ShopPage({ category: rawCategory, q }: { category: string; q: string }) {
   const { products, loading, error, refetch } = useProducts();
   const [sort, setSort] = useState<SortKey>('new');
+  useEffect(() => { if (q) track('search', { search_term: q }); }, [q]);
   const [minP, setMinP] = useState<number | null>(null);
   const [maxP, setMaxP] = useState<number | null>(null);
   const [inStock, setInStock] = useState(false);

@@ -5,6 +5,7 @@ import { POLICY_LINKS, SHOP_DEFAULTS } from '@/lib/policies';
 import { WhatsAppIcon } from '@/components/icons';
 import { shopHref } from '@/lib/router';
 import { useFooterLinks } from '@/lib/footerLinks';
+import { REOPEN } from '@/lib/analytics';
 
 const LOGO_PATH = '/yabas_logo.png';
 const link = 'text-cream-200/85 transition-colors hover:text-gold-300';
@@ -95,6 +96,7 @@ export function Footer() {
             <p>© {new Date().getFullYear()} {config.legal_name || "Yaba's Imitation & Jewellery"}{config.gstin ? ` · GSTIN ${config.gstin}` : ''}</p>
             <div className="flex items-center gap-4">
               <span>Secured by Razorpay</span>
+              <button type="button" onClick={() => window.dispatchEvent(new Event(REOPEN))} className="min-h-9 underline underline-offset-4 hover:text-gold-100">Cookie choices</button>
               {isAdmin && <a href="/admin" className="rounded border border-gold-400/40 px-3 py-2 text-gold-300 hover:text-gold-100">Admin panel</a>}
             </div>
           </div>

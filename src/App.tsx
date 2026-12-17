@@ -28,6 +28,8 @@ import { PolicyPage, isPolicyPath } from '@/pages/PolicyPage';
 import { callFunction } from '@/lib/api';
 import { useSeo } from '@/lib/seo';
 import { go, useRoute } from '@/lib/router';
+import { CookieNotice } from '@/components/CookieNotice';
+import { initAnalytics, track } from '@/lib/analytics';
 import { uploadReturnPhoto } from '@/utils/returnPhotoUpload';
 
 type SelectedReturn = { orderId: string; orderItemId: string; productTitle: string; maxQuantity: number };
@@ -50,6 +52,9 @@ function Shell() {
 
   // finish the checkout the customer started before signing in
   useEffect(() => { if (wantsCheckout && user) { setWantsCheckout(false); setAuthOpen(false); go('/checkout'); } }, [wantsCheckout, user]);
+
+  // one page view per page the visitor opens (only sent if they accepted)
+  useEffect(() => { if (route.name !== 'admin') track('page_view', { page_path: window.location.pathname, page_title: document.title }); }, [route]);
 
   useEffect(() => { window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior }); }, [route.name, route.name === 'product' ? route.id : '']); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -138,9 +143,12 @@ function Shell() {
       <CartDrawer onCheckout={() => { setCartOpen(false); if (user) go('/checkout'); else { setWantsCheckout(true); signIn('Sign in to check out'); } }} />
       <AuthModal open={authOpen} onClose={() => setAuthOpen(false)} title={authTitle} />
       <OfferPopups />
+      <CookieNotice />
     </div>
   );
 }
+
+initAnalytics(); // returning visitors who accepted earlier
 
 function AppContent() {
   if (isPolicyPath(window.location.pathname)) return <PolicyPage />;
