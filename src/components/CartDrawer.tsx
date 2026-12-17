@@ -67,7 +67,7 @@ export function CartDrawer({ onCheckout }: CartDrawerProps) {
 
         {items.length === 0 ? (
           <div className="flex flex-1 flex-col items-center justify-center px-8 text-center">
-            <div className="flex h-24 w-20 items-end rounded-t-full justify-center border border-gold-400/50 pb-5">
+            <div className="flex h-24 w-20 items-end rounded-sm justify-center border border-gold-400/50 pb-5">
               <ShoppingCart className="h-6 w-6 text-gold-500" aria-hidden />
             </div>
             <p className="mt-6 font-display text-xl text-onyx-300">Your cart is empty</p>
@@ -81,7 +81,7 @@ export function CartDrawer({ onCheckout }: CartDrawerProps) {
             <ul className="flex-1 space-y-5 overflow-y-auto px-5 py-5">
               {items.map((item) => (
                 <li key={item.product.id} className="flex gap-4 border-b border-gold-400/20 pb-5 last:border-0">
-                  <div className="jewel-panel h-24 w-[76px] flex-shrink-0 overflow-hidden rounded-t-full border border-gold-500">
+                  <div className="jewel-panel h-24 w-[76px] flex-shrink-0 overflow-hidden rounded-sm border border-gold-500">
                     <img src={imgVariant(item.product.image_url, 'sm')} alt={item.product.title} width={80} height={80} loading="lazy" className="h-full w-full object-cover" />
                   </div>
                   <div className="flex min-w-0 flex-1 flex-col">

@@ -330,7 +330,7 @@ export function ReturnRequestForm({
 
           <p className="text-xs font-semibold uppercase tracking-widest text-stone-500">
 
-            Yaba's Jewelry
+            Yaba's Jewellery
 
           </p>
 

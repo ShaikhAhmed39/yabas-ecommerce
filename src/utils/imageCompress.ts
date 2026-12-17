@@ -1,5 +1,5 @@
 /**
- * Image compression utility for Yaba's Jewelry.
+ * Image compression utility for Yaba's Jewellery.
  *
  * Pipeline:
  * - Accepts an image File
@@ -71,7 +71,7 @@ export async function compressImageToWebP(
   }
 
   /*
-   * Keep the existing Yaba's Jewelry background for now.
+   * Keep the existing Yaba's Jewellery background for now.
    * We can remove this later if transparent backgrounds are required.
    */
   ctx.fillStyle = '#FAF9F6';
