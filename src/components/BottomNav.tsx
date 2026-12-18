@@ -14,12 +14,12 @@ export function BottomNav({ route }: { route: Route }) {
     <nav aria-label="Quick navigation" className="safe-bottom fixed inset-x-0 bottom-0 z-30 flex border-t border-cream-400 bg-cream-100 lg:hidden">
       <a href="/" className={item(route.name === 'home')}><Home className="h-5 w-5" />Home</a>
       <a href="/shop" className={item(route.name === 'shop')}><LayoutGrid className="h-5 w-5" />Shop</a>
-      <a href="/wishlist" className={item(route.name === 'wishlist')}>
+      <a href="/wishlist" data-fx="wish" className={item(route.name === 'wishlist')}>
         <Heart className="h-5 w-5" />Wishlist
         {wish.ids.size > 0 && <span className="absolute right-[28%] top-1 grid h-4 min-w-4 place-items-center rounded-full bg-onyx-300 px-1 text-[9px] font-semibold text-white">{wish.ids.size}</span>}
       </a>
       <a href="/orders" className={item(route.name === 'orders' || route.name === 'track')}><Package className="h-5 w-5" />Orders</a>
-      <button onClick={() => setCartOpen(true)} className={item(false)} aria-label="Open cart">
+      <button onClick={() => setCartOpen(true)} data-fx="cart" className={item(false)} aria-label="Open cart">
         <ShoppingCart className="h-5 w-5" />Cart
         {totalItems > 0 && <span className="absolute right-[28%] top-1 grid h-4 min-w-4 place-items-center rounded-full bg-onyx-300 px-1 text-[9px] font-semibold text-white">{totalItems}</span>}
       </button>

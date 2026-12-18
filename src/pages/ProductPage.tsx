@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { track, gaItem } from '@/lib/analytics';
+import { flyToCart } from '@/lib/fx';
 import { ChevronRight, Heart, Minus, Plus, RotateCcw, Share2, ShieldCheck, Truck, Lock, MapPin } from 'lucide-react';
 import { ProductGallery } from '@/components/ProductGallery';
 import { ProductCard } from '@/components/ProductCard';
@@ -82,7 +83,7 @@ export function ProductPage({ id }: { id: string }) {
     } catch { setDelivery({ state: 'unknown' }); }
   };
 
-  const add = () => { addToCart(product, qty); setCartOpen(true); };
+  const add = (e: React.MouseEvent<HTMLElement>) => { addToCart(product, qty); void flyToCart(e.currentTarget, product.image_url).then(() => setCartOpen(true)); };
   const buyNow = () => { addToCart(product, qty); go('/checkout'); };
   const share = async () => {
     const url = window.location.href;
