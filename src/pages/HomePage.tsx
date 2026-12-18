@@ -16,16 +16,31 @@ import { SHOP_DEFAULTS } from '@/lib/policies';
 import { shopHref } from '@/lib/router';
 import { formatINR } from '@/utils/format';
 
-/** Two satin ribbons crossing at a bow, drawn in SVG with soft shading so they look raised. */
+/** Two satin ribbons crossing at a bow. Shaded so they look raised off the card. */
 function GiftRibbon() {
+  const band = 'absolute shadow-[0_8px_12px_-4px_rgba(58,6,20,.5)]';
   return (
-    <svg className="pointer-events-none absolute inset-0 h-full w-full" aria-hidden preserveAspectRatio="none">
-      <defs>
-        <linearGradient id="rb-v" x1="0" x2="1"><stop offset="0" stopColor="#5E0C24" /><stop offset=".3" stopColor="#A5193F" /><stop offset=".55" stopColor="#C63358" /><stop offset="1" stopColor="#6E0E2A" /></linearGradient>
-        <linearGradient id="rb-h" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#6E0E2A" /><stop offset=".4" stopColor="#C63358" /><stop offset=".7" stopColor="#A5193F" /><stop offset="1" stopColor="#5E0C24" /></linearGradient>
-        <filter id="rb-sh" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="3" dy="5" stdDeviation="4" floodColor="#3A0614" floodOpacity=".45" /></filter>
-      </defs>
-    </svg>
+    <div className="pointer-events-none absolute inset-0" aria-hidden>
+      {/* horizontal ribbon */}
+      <div className={`${band} inset-x-0 bottom-[34px] h-[26px] sm:bottom-[44px] sm:h-[34px]`} style={{ background: 'linear-gradient(180deg,#6E0E2A 0%,#C63358 38%,#A5193F 68%,#5E0C24 100%)' }} />
+      {/* vertical ribbon, passes over the horizontal one */}
+      <div className={`${band} inset-y-0 left-[44px] w-[30px] sm:left-[64px] sm:w-[40px]`} style={{ background: 'linear-gradient(90deg,#5E0C24 0%,#A5193F 30%,#C63358 55%,#6E0E2A 100%)' }} />
+      {/* bow sitting where they cross */}
+      <svg viewBox="0 0 120 100" className="absolute bottom-[47px] left-[59px] h-[84px] w-[100px] -translate-x-1/2 translate-y-[38%] drop-shadow-[0_6px_6px_rgba(58,6,20,.5)] sm:bottom-[61px] sm:left-[84px] sm:h-[104px] sm:w-[125px]">
+        <defs>
+          <linearGradient id="bw-loop" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#E0557A" /><stop offset=".5" stopColor="#B21F48" /><stop offset="1" stopColor="#6E0E2A" /></linearGradient>
+          <linearGradient id="bw-loop2" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#E0557A" /><stop offset=".5" stopColor="#B21F48" /><stop offset="1" stopColor="#6E0E2A" /></linearGradient>
+          <radialGradient id="bw-knot" cx=".35" cy=".3" r=".8"><stop offset="0" stopColor="#F07A9A" /><stop offset=".6" stopColor="#A5193F" /><stop offset="1" stopColor="#5E0C24" /></radialGradient>
+        </defs>
+        <path d="M56 54 L30 96 L47 91 L57 68Z" fill="#8E1736" />
+        <path d="M64 54 L90 96 L73 91 L63 68Z" fill="#7A1230" />
+        <path d="M60 50 C30 8 0 20 8 48 C14 70 40 62 60 50Z" fill="url(#bw-loop)" />
+        <path d="M60 50 C90 8 120 20 112 48 C106 70 80 62 60 50Z" fill="url(#bw-loop2)" />
+        <path d="M58 50 C38 24 18 28 17 44" fill="none" stroke="#F4A0B8" strokeOpacity=".55" strokeWidth="2" strokeLinecap="round" />
+        <path d="M62 50 C82 24 102 28 103 44" fill="none" stroke="#F4A0B8" strokeOpacity=".4" strokeWidth="2" strokeLinecap="round" />
+        <ellipse cx="60" cy="52" rx="11" ry="12" fill="url(#bw-knot)" />
+      </svg>
+    </div>
   );
 }
 
@@ -123,7 +138,7 @@ export function HomePage() {
 
       <Section className="py-10">
         <div className="facet bg-gold-500/60 p-[1.5px]" style={{ ['--cut' as string]: '28px' }}>
-          <div className="facet relative overflow-hidden bg-[#F3E8E6] py-9 pl-[104px] pr-6 sm:py-12 sm:pl-[150px] sm:pr-12" style={{ ['--cut' as string]: '28px' }}>
+          <div className="facet relative overflow-hidden bg-[#F3E8E6] pb-24 pt-9 pl-[104px] pr-6 sm:pb-28 sm:pt-12 sm:pl-[150px] sm:pr-12" style={{ ['--cut' as string]: '28px' }}>
             <GiftRibbon />
             <div className="relative max-w-xl">
               <p className="font-deva text-[#8E1F3F]">उपहार</p>
