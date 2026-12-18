@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { go, shopHref } from '@/lib/router';
 
-const FLAP = 'M0 0 H410 V34 Q399.9 64.9 369.0 54.8 Q358.9 85.7 328.0 75.6 Q317.9 106.5 287.0 96.4 Q276.9 127.3 246.0 117.2 Q235.9 148.1 205.0 138.0 Q174.1 148.1 164.0 117.2 Q133.1 127.3 123.0 96.4 Q92.1 106.5 82.0 75.6 Q51.1 85.7 41.0 54.8 Q10.1 64.9 0.0 34.0 Z';
+const FLAP = 'M0 0 H410 V30 A30.2 30.2 0 0 1 358.8 57.5 A30.2 30.2 0 0 1 307.5 85.0 A30.2 30.2 0 0 1 256.2 112.5 A30.2 30.2 0 0 1 205.0 140.0 A30.2 30.2 0 0 1 153.8 112.5 A30.2 30.2 0 0 1 102.5 85.0 A30.2 30.2 0 0 1 51.2 57.5 A30.2 30.2 0 0 1 0.0 30.0 Z';
 const GOLD = '#D9B56E';
 
 /** A burgundy paper envelope with a scalloped flap and a gold wax seal. Tap the seal to open it: the flap lifts, a letter slides out, and the shining button on the letter opens the shop. */
@@ -51,7 +51,7 @@ export function GiftEnvelope() {
             <linearGradient id="ev-r" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#7A2133" /><stop offset="1" stopColor="#681929" /></linearGradient>
             <linearGradient id="ev-b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#852739" /><stop offset="1" stopColor="#6E1C2D" /></linearGradient>
             <clipPath id="ev-panels"><path d="M0 0 L205 120 L0 225Z" /><path d="M410 0 L205 120 L410 225Z" /><path d="M0 225 L205 112 L410 225Z" /></clipPath>
-            <filter id="ev-grain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="4" /><feColorMatrix values="0 0 0 0 .12  0 0 0 0 .02  0 0 0 0 .05  0 0 0 .6 -.14" /></filter>
+            <filter id="ev-grain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".7 .45" numOctaves="4" seed="9" result="n" /><feDiffuseLighting in="n" surfaceScale="1.6" diffuseConstant="1.05" lightingColor="#ffffff"><feDistantLight azimuth="225" elevation="58" /></feDiffuseLighting><feComponentTransfer><feFuncR type="linear" slope=".5" intercept="0" /><feFuncG type="linear" slope=".5" intercept="0" /><feFuncB type="linear" slope=".5" intercept="0" /></feComponentTransfer></filter>
           </defs>
           <path d="M0 0 L205 120 L0 225Z" fill="url(#ev-l)" />
           <path d="M410 0 L205 120 L410 225Z" fill="url(#ev-r)" />
@@ -61,7 +61,7 @@ export function GiftEnvelope() {
             <path d="M0 0 L205 120 L0 225" stroke="rgba(30,0,8,.28)" strokeWidth=".9" />
             <path d="M410 0 L205 120 L410 225" stroke="rgba(30,0,8,.28)" strokeWidth=".9" />
           </g>
-          <rect width="410" height="225" filter="url(#ev-grain)" clipPath="url(#ev-panels)" style={{ mixBlendMode: 'multiply' }} opacity=".7" />
+          <rect width="410" height="225" filter="url(#ev-grain)" clipPath="url(#ev-panels)" style={{ mixBlendMode: 'soft-light' }} opacity=".95" />
           <text x="205" y="209" textAnchor="middle" fontSize="15" fill={GOLD} style={{ fontFamily: '"Dancing Script", cursive', fontWeight: 500 }}>with love, for someone special</text>
         </svg>
 
@@ -72,11 +72,12 @@ export function GiftEnvelope() {
         >
           <svg viewBox="0 0 410 225" preserveAspectRatio="none" className="absolute inset-0 h-full w-full" style={{ backfaceVisibility: 'hidden', filter: 'drop-shadow(0 4px 3px rgba(30,0,8,.45))' }} aria-hidden>
             <defs>
+              <clipPath id="ev-flap-clip"><path d={FLAP} /></clipPath>
               <linearGradient id="ev-f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#8B2A3D" /><stop offset="1" stopColor="#7A2032" /></linearGradient>
             </defs>
             <path d={FLAP} fill="url(#ev-f)" />
-            <path d={FLAP} fill="none" stroke="rgba(255,190,200,.18)" strokeWidth=".9" />
-            <rect width="410" height="225" filter="url(#ev-grain)" style={{ mixBlendMode: 'multiply', clipPath: 'polygon(0 0,100% 0,100% 60%,50% 62%,0 60%)' }} opacity=".7" />
+            <path d={FLAP} fill="none" stroke="rgba(255,200,210,.28)" strokeWidth="1" />
+            <rect width="410" height="225" filter="url(#ev-grain)" clipPath="url(#ev-flap-clip)" style={{ mixBlendMode: 'soft-light' }} opacity=".9" />
           </svg>
           <svg viewBox="0 0 410 225" preserveAspectRatio="none" className="absolute inset-0 h-full w-full" style={{ backfaceVisibility: 'hidden', transform: 'rotateX(180deg)' }} aria-hidden>
             <defs>
