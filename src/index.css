@@ -160,3 +160,8 @@ button.font-display, a.font-display, label.font-display, summary.font-display, s
 /* wax seal on the gift envelope pulses softly */
 @keyframes seal-beat{0%,40%,100%{transform:translate(-50%,-50%) scale(1)}12%{transform:translate(-50%,-50%) scale(1.1)}24%{transform:translate(-50%,-50%) scale(1)}32%{transform:translate(-50%,-50%) scale(1.06)}}
 @media (prefers-reduced-motion:reduce){.fx-wobble{animation:none}}
+
+/* the "Explore now" button on the letter: a soft light sweeps across it */
+.shine-btn::after{content:"";position:absolute;top:-20%;bottom:-20%;left:-60%;width:40%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.75),transparent);transform:skewX(-20deg);animation:shine-sweep 2.4s ease-in-out infinite}
+@keyframes shine-sweep{0%,35%{left:-60%}75%,100%{left:130%}}
+@media (prefers-reduced-motion:reduce){.shine-btn::after{animation:none;display:none}}
