@@ -5,6 +5,7 @@ import { useCart } from '@/context/CartContext';
 import { useWishlist } from '@/context/WishlistContext';
 import { formatINR, calculateDiscount } from '@/utils/format';
 import { imgVariant } from '@/utils/images';
+import { flyToCart } from '@/lib/fx';
 import { usePhotoPeek } from '@/lib/usePhotoPeek';
 
 /** Jewel-toned arch panel (teal / maroon alternating) so gold pieces always have strong contrast. */
@@ -64,7 +65,7 @@ export function ProductCard({ product, index = 0 }: { product: Product; index?: 
         <button
           type="button"
           disabled={out}
-          onClick={() => { addToCart(product); setCartOpen(true); }}
+          onClick={(e) => { addToCart(product); void flyToCart(e.currentTarget, imgVariant(product.image_url, 'sm')).then(() => setCartOpen(true)); }}
           className="mt-2 inline-flex min-h-11 items-center justify-between border-b border-ink text-left text-[11px] font-medium uppercase tracking-[0.18em] text-ink transition-colors hover:text-gold-600 disabled:cursor-not-allowed disabled:border-ink/25 disabled:text-ink/40"
         >
           {out ? 'Sold out' : 'Add to cart'}

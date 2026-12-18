@@ -15,7 +15,34 @@ import { collectionFaqs, faqSchema, organizationSchema } from '@/lib/schema';
 import { SHOP_DEFAULTS } from '@/lib/policies';
 import { shopHref } from '@/lib/router';
 import { formatINR } from '@/utils/format';
-import { imgVariant } from '@/utils/images';
+
+/** Two satin ribbons crossing at a bow. Shaded so they look raised off the card. */
+function GiftRibbon() {
+  const band = 'absolute shadow-[0_8px_12px_-4px_rgba(58,6,20,.5)]';
+  return (
+    <div className="pointer-events-none absolute inset-0" aria-hidden>
+      {/* horizontal ribbon */}
+      <div className={`${band} inset-x-0 bottom-[34px] h-[26px] sm:bottom-[44px] sm:h-[34px]`} style={{ background: 'linear-gradient(180deg,#6E0E2A 0%,#C63358 38%,#A5193F 68%,#5E0C24 100%)' }} />
+      {/* vertical ribbon, passes over the horizontal one */}
+      <div className={`${band} inset-y-0 left-[44px] w-[30px] sm:left-[64px] sm:w-[40px]`} style={{ background: 'linear-gradient(90deg,#5E0C24 0%,#A5193F 30%,#C63358 55%,#6E0E2A 100%)' }} />
+      {/* bow sitting where they cross */}
+      <svg viewBox="0 0 120 100" className="absolute bottom-[47px] left-[59px] h-[84px] w-[100px] -translate-x-1/2 translate-y-[38%] drop-shadow-[0_6px_6px_rgba(58,6,20,.5)] sm:bottom-[61px] sm:left-[84px] sm:h-[104px] sm:w-[125px]">
+        <defs>
+          <linearGradient id="bw-loop" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#E0557A" /><stop offset=".5" stopColor="#B21F48" /><stop offset="1" stopColor="#6E0E2A" /></linearGradient>
+          <linearGradient id="bw-loop2" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#E0557A" /><stop offset=".5" stopColor="#B21F48" /><stop offset="1" stopColor="#6E0E2A" /></linearGradient>
+          <radialGradient id="bw-knot" cx=".35" cy=".3" r=".8"><stop offset="0" stopColor="#F07A9A" /><stop offset=".6" stopColor="#A5193F" /><stop offset="1" stopColor="#5E0C24" /></radialGradient>
+        </defs>
+        <path d="M56 54 L30 96 L47 91 L57 68Z" fill="#8E1736" />
+        <path d="M64 54 L90 96 L73 91 L63 68Z" fill="#7A1230" />
+        <path d="M60 50 C30 8 0 20 8 48 C14 70 40 62 60 50Z" fill="url(#bw-loop)" />
+        <path d="M60 50 C90 8 120 20 112 48 C106 70 80 62 60 50Z" fill="url(#bw-loop2)" />
+        <path d="M58 50 C38 24 18 28 17 44" fill="none" stroke="#F4A0B8" strokeOpacity=".55" strokeWidth="2" strokeLinecap="round" />
+        <path d="M62 50 C82 24 102 28 103 44" fill="none" stroke="#F4A0B8" strokeOpacity=".4" strokeWidth="2" strokeLinecap="round" />
+        <ellipse cx="60" cy="52" rx="11" ry="12" fill="url(#bw-knot)" />
+      </svg>
+    </div>
+  );
+}
 
 export function HomePage() {
   const { products, loading, error, refetch } = useProducts();
@@ -29,7 +56,6 @@ export function HomePage() {
   });
 
   const mapQuery = encodeURIComponent(config.address || SHOP_DEFAULTS.address);
-  const giftPics = useMemo(() => products.filter((p) => p.stock > 0 && p.image_url).slice(0, 2), [products]);
 
   const trending = useMemo(() => {
     const inStock = products.filter((p) => p.stock > 0);
@@ -111,32 +137,33 @@ export function HomePage() {
       </section>
 
       <Section className="py-10">
-        <div className="relative grid items-center gap-8 border border-gold-500/40 bg-cream-200/60 p-6 sm:p-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-14">
-          <div className="relative mx-auto hidden h-[300px] w-full max-w-[340px] lg:block" aria-hidden>
-            {giftPics[0] && (
-              <div className="facet absolute left-0 top-0 h-[240px] w-[190px] bg-gold-500/70 p-[1.5px]" style={{ ['--cut' as string]: '24px' }}>
-                <img src={imgVariant(giftPics[0].image_url, 'md')} alt="" loading="lazy" decoding="async" className="facet h-full w-full object-cover" style={{ ['--cut' as string]: '24px' }} />
-              </div>
-            )}
-            {giftPics[1] && (
-              <div className="facet absolute bottom-0 right-0 h-[220px] w-[170px] bg-gold-500/70 p-[1.5px]" style={{ ['--cut' as string]: '24px' }}>
-                <img src={imgVariant(giftPics[1].image_url, 'md')} alt="" loading="lazy" decoding="async" className="facet h-full w-full object-cover" style={{ ['--cut' as string]: '24px' }} />
-              </div>
-            )}
-          </div>
-          <div>
-            <p className="font-deva text-gold-700">उपहार</p>
-            <h2 className="font-display text-2xl tracking-wide text-onyx-300 sm:text-3xl">Buying for someone else?</h2>
-            <p className="mt-2 max-w-xl text-[15px] leading-7 text-ink/75">Pick the piece, tick gift wrap at checkout and write a few words for them. We pack it nicely and include your message with the parcel.</p>
-            <ol className="mt-6 grid gap-4 sm:grid-cols-3">
-              {['Choose a piece', 'Tick gift wrap and add your message', 'Enter their address and we send it'].map((t, i) => (
-                <li key={t} className="flex items-start gap-3 border-t border-gold-500/50 pt-3">
-                  <span className="font-display text-2xl leading-none text-gold-700">{i + 1}</span>
-                  <span className="text-[14.5px] leading-6 text-ink">{t}</span>
-                </li>
-              ))}
-            </ol>
-            <a href={shopHref()} className="mt-7 inline-flex min-h-12 items-center gap-2 bg-onyx-300 px-8 text-[12px] font-medium uppercase tracking-[0.2em] text-white transition-colors hover:bg-onyx-200">Browse pieces <ArrowRight className="h-4 w-4" aria-hidden /></a>
+        <div className="facet bg-gold-500/60 p-[1.5px]" style={{ ['--cut' as string]: '28px' }}>
+          <div className="facet relative overflow-hidden bg-[#F3E8E6] pb-24 pt-9 pl-[104px] pr-6 sm:pb-28 sm:pt-12 sm:pl-[150px] sm:pr-12" style={{ ['--cut' as string]: '28px' }}>
+            <GiftRibbon />
+            <div className="relative max-w-xl">
+              <p className="font-deva text-[#8E1F3F]">उपहार</p>
+              <h2 className="font-display text-3xl tracking-wide text-[#7A1230] sm:text-4xl">Buying for someone else?</h2>
+              <p className="mt-2 text-[15px] leading-7 text-ink/75">Pick the piece, tick gift wrap at checkout and write a few words for them. We pack it nicely and include your message with the parcel.</p>
+              <ol className="mt-5 grid gap-3 sm:grid-cols-3 sm:gap-5">
+                {['Choose a piece', 'Tick gift wrap and add your message', 'Enter their address and we send it'].map((t, i) => (
+                  <li key={t} className="flex items-start gap-3 border-t border-[#8E1F3F]/30 pt-3">
+                    <span className="font-display text-2xl leading-none text-[#8E1F3F]">{i + 1}</span>
+                    <span className="text-[14.5px] leading-6 text-ink">{t}</span>
+                  </li>
+                ))}
+              </ol>
+              <a href={shopHref()} aria-label="Explore pieces to gift" className="heart-beat relative mt-4 grid h-[150px] w-[168px] place-items-center text-white outline-none focus-visible:ring-2 focus-visible:ring-[#7A1230] focus-visible:ring-offset-2">
+                <svg viewBox="0 0 100 92" className="absolute inset-0 h-full w-full" aria-hidden>
+                  <defs>
+                    <linearGradient id="hb-fill" x1="0" y1="0" x2="0.4" y2="1"><stop offset="0" stopColor="#F0587E" /><stop offset=".55" stopColor="#C8204F" /><stop offset="1" stopColor="#8C1038" /></linearGradient>
+                    <radialGradient id="hb-shine" cx=".3" cy=".2" r=".5"><stop offset="0" stopColor="#fff" stopOpacity=".55" /><stop offset="1" stopColor="#fff" stopOpacity="0" /></radialGradient>
+                  </defs>
+                  <path d="M50 88 C10 58 -2 34 14 16 C28 2 46 8 50 24 C54 8 72 2 86 16 C102 34 90 58 50 88Z" fill="url(#hb-fill)" />
+                  <path d="M50 88 C10 58 -2 34 14 16 C28 2 46 8 50 24 C54 8 72 2 86 16 C102 34 90 58 50 88Z" fill="url(#hb-shine)" />
+                </svg>
+                <span className="relative -mt-3 inline-flex items-center gap-1 text-[11px] font-medium uppercase tracking-[0.14em]">Explore now <ArrowRight className="h-3.5 w-3.5" aria-hidden /></span>
+              </a>
+            </div>
           </div>
         </div>
       </Section>

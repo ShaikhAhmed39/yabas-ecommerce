@@ -89,7 +89,7 @@ export function Header({ route, onSignIn }: { route: Route; onSignIn: () => void
 
   const searchBox = (
     <form onSubmit={submitSearch} role="search" className="relative w-full">
-      <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink/50" aria-hidden />
+      <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-ink/50" aria-hidden />
       <input
         value={q}
         onChange={(e) => setQ(e.target.value)}
@@ -97,7 +97,7 @@ export function Header({ route, onSignIn }: { route: Route; onSignIn: () => void
         aria-label="Search jewellery"
         ref={deskInput}
         placeholder={staticHint}
-        className="h-11 w-full rounded-sm border border-cream-400 bg-white pl-10 pr-3 text-[15px] lg:h-12 lg:rounded-md lg:pl-11 lg:text-base text-ink placeholder:text-ink/45 focus:border-gold-400 focus:outline-none"
+        className="h-11 w-full rounded-full border border-cream-400 bg-white pl-11 pr-4 text-[15px] shadow-[inset_0_2px_3px_rgba(60,40,10,.10),0_8px_16px_-8px_rgba(60,40,10,.35)] transition-shadow lg:h-12 lg:pl-12 lg:text-base text-ink placeholder:text-ink/45 focus:border-gold-400 focus:shadow-[inset_0_2px_3px_rgba(60,40,10,.08),0_10px_20px_-8px_rgba(169,132,69,.55)] focus:outline-none"
       />
       {suggestions.length > 0 && (
         <ul className="absolute left-0 right-0 top-12 z-50 overflow-hidden rounded-md border border-gold-400/40 bg-cream-50 shadow-medium">
@@ -141,7 +141,7 @@ export function Header({ route, onSignIn }: { route: Route; onSignIn: () => void
               className={`${iconBtn} lg:hidden transition-all duration-200 ${compact ? 'opacity-100' : 'pointer-events-none !w-0 overflow-hidden opacity-0'}`}>
               <Search className="h-[22px] w-[22px]" />
             </button>
-            <a href="/wishlist" className={`${iconBtn} hidden sm:grid`} aria-label={`Wishlist, ${wish.ids.size} saved`}>
+            <a href="/wishlist" data-fx="wish" className={`${iconBtn} hidden sm:grid`} aria-label={`Wishlist, ${wish.ids.size} saved`}>
               <Heart className="h-[22px] w-[22px]" />
               {wish.ids.size > 0 && <span className={badge}>{wish.ids.size}</span>}
             </a>
@@ -160,7 +160,7 @@ export function Header({ route, onSignIn }: { route: Route; onSignIn: () => void
                 </div>
               )}
             </div>
-            <button onClick={() => setCartOpen(true)} className={iconBtn} aria-label={`Shopping cart, ${totalItems} item${totalItems === 1 ? '' : 's'}`}>
+            <button onClick={() => setCartOpen(true)} data-fx="cart" className={iconBtn} aria-label={`Shopping cart, ${totalItems} item${totalItems === 1 ? '' : 's'}`}>
               <ShoppingCart className="h-[22px] w-[22px]" />
               {totalItems > 0 && <span className={badge}>{totalItems}</span>}
             </button>
@@ -171,7 +171,7 @@ export function Header({ route, onSignIn }: { route: Route; onSignIn: () => void
          <div className="overflow-hidden">
           <div className="px-3 pb-3">
           <button type="button" onClick={() => setSearchOpen(true)} aria-label="Search jewellery" tabIndex={compact ? -1 : 0}
-            className="flex h-12 w-full items-center justify-between rounded-xl border border-ink/25 bg-white px-4 text-left text-[15px] text-ink/55 shadow-sm active:bg-cream-100">
+            className="flex h-12 w-full items-center justify-between rounded-full border border-cream-400 bg-white pl-5 pr-4 text-left text-[15px] text-ink/55 shadow-[inset_0_2px_3px_rgba(60,40,10,.10),0_10px_18px_-8px_rgba(60,40,10,.38)] active:translate-y-px active:shadow-[inset_0_2px_4px_rgba(60,40,10,.15)]">
             <span ref={mobileLabel} className="truncate">{staticHint}</span>
             <Search className="h-5 w-5 shrink-0 text-ink/70" aria-hidden />
           </button>

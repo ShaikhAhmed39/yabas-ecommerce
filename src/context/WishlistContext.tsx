@@ -1,3 +1,4 @@
+import { bump } from '@/lib/fx';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { resolveWishlist } from '@/utils/wishlistMerge';
 import { supabase } from '@/lib/supabase';
@@ -66,7 +67,10 @@ export function WishlistProvider({ children }: { children: ReactNode }) {
     })().catch(() => { syncedFor.current = null; /* wishlist stays local */ });
   }, [userId, owner]);
 
+  const idsRef = useRef(ids);
+  idsRef.current = ids;
   const toggle = useCallback((id: string) => {
+    if (!idsRef.current.has(id)) window.setTimeout(() => bump('wish'), 0); // saving: the heart wobbles
     setIds((prev) => {
       const next = new Set(prev);
       const adding = !next.has(id);
