@@ -23,25 +23,40 @@ export function GiftEnvelope() {
         {/* inside of the envelope (the lining) */}
         <div className="absolute inset-[1.5px] rounded-[3px] bg-[#4F1220]" />
 
-        {/* the letter */}
+        {/* the letter: old paper with torn edges, stains and ruled lines, written by hand */}
         <div
-          className="absolute inset-x-[6%] z-[2] flex flex-col rounded-[3px] px-4 pb-3 pt-3 text-ink shadow-[0_2px_10px_rgba(0,0,0,.25)] transition-transform duration-[1000ms] ease-[cubic-bezier(.3,.7,.2,1)] sm:px-7 sm:pb-5 sm:pt-5"
-          style={{
-            top: '4%', height: '96%', transform: open ? 'translateY(-70%)' : 'translateY(0)', transitionDelay: open ? '450ms' : '0ms',
-            background: 'repeating-linear-gradient(180deg, transparent 0 25px, rgba(122,18,48,.06) 25px 26px), linear-gradient(180deg,#FFFEFA,#FBF5E8)',
-          }}
+          className="absolute inset-x-[6%] z-[2] transition-transform duration-[1000ms] ease-[cubic-bezier(.3,.7,.2,1)] [--lh:25px] sm:[--lh:35px]"
+          style={{ top: '4%', height: '96%', transform: open ? 'translateY(-70%)' : 'translateY(0)', transitionDelay: open ? '450ms' : '0ms', filter: 'drop-shadow(0 3px 6px rgba(30,15,0,.4))' }}
           aria-hidden={!open}
         >
-          <p className="font-script text-[20px] text-[#7A1F32] sm:text-[27px]">Dear you,</p>
-          <p className="mt-0.5 text-[12px] leading-[1.45] text-ink/80 sm:text-[15px] sm:leading-[1.65]">
-            Buying for someone else? Pick a piece, tick gift wrap at checkout and write your message. We&apos;ll pack it with care. <span className="font-script text-[15px] text-[#7A1F32] sm:text-[19px]">With love, Yaba&apos;s</span>
-          </p>
-          <a
-            href={shopHref()} tabIndex={open ? 0 : -1}
-            onClick={(e) => { e.preventDefault(); go(shopHref()); }}
-            className="shine-btn relative mx-auto mt-auto inline-flex min-h-10 items-center justify-center overflow-hidden rounded-full px-8 text-[12px] font-medium uppercase tracking-[0.2em] text-[#3F0A17] outline-none focus-visible:ring-2 focus-visible:ring-[#7A1F32] focus-visible:ring-offset-2 sm:min-h-12 sm:px-10 sm:text-[13px]"
-            style={{ background: 'linear-gradient(180deg,#F1D68F,#D4A64F 55%,#B58731)', boxShadow: '0 6px 12px rgba(90,50,10,.35), inset 0 1px 2px rgba(255,255,255,.6)' }}
-          >Explore now</a>
+          <svg width="0" height="0" className="absolute" aria-hidden>
+            <defs>
+              <filter id="paper-torn" x="-4%" y="-4%" width="108%" height="108%"><feTurbulence type="fractalNoise" baseFrequency=".045" numOctaves="3" seed="2" result="t" /><feDisplacementMap in="SourceGraphic" in2="t" scale="9" xChannelSelector="R" yChannelSelector="G" /></filter>
+              <filter id="paper-stain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".016" numOctaves="4" seed="5" /><feColorMatrix values="0 0 0 0 .45  0 0 0 0 .3  0 0 0 0 .12  0 0 0 1.7 -.62" /></filter>
+              <filter id="paper-fibre" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="8" /><feColorMatrix values="0 0 0 0 .4  0 0 0 0 .28  0 0 0 0 .1  0 0 0 .5 -.12" /></filter>
+            </defs>
+          </svg>
+          <div className="absolute inset-[3px] overflow-hidden" style={{ filter: 'url(#paper-torn)', background: 'radial-gradient(ellipse at 45% 38%, #F5E9C9 0%, #ECDDB2 55%, #D9C494 100%)', boxShadow: 'inset 0 0 28px rgba(125,85,30,.5)' }}>
+            <svg className="absolute inset-0 h-full w-full" preserveAspectRatio="none" aria-hidden>
+              <rect width="100%" height="100%" filter="url(#paper-stain)" opacity=".55" />
+              <rect width="100%" height="100%" filter="url(#paper-fibre)" opacity=".8" />
+            </svg>
+          </div>
+          <div
+            className="relative flex h-full flex-col px-4 pb-3 pt-2 text-[#3A2818] sm:px-8 sm:pb-5 sm:pt-3"
+            style={{ backgroundImage: 'repeating-linear-gradient(180deg, transparent 0 calc(var(--lh) - 1px), rgba(110,85,50,.32) calc(var(--lh) - 1px) var(--lh))', backgroundPosition: '0 8px', backgroundOrigin: 'content-box' }}
+          >
+            <p className="font-script text-[24px] font-bold leading-[var(--lh)] text-[#6E1226] sm:text-[32px]">Dear you,</p>
+            <p className="font-script text-[17px] font-medium leading-[var(--lh)] sm:text-[24px]" style={{ transform: 'rotate(-.5deg)' }}>
+              Buying for someone else? Pick a piece, tick gift wrap at checkout and write your message. We&apos;ll pack it with care. <span className="font-bold text-[#6E1226]">With love, Yaba&apos;s</span>
+            </p>
+            <a
+              href={shopHref()} tabIndex={open ? 0 : -1}
+              onClick={(e) => { e.preventDefault(); go(shopHref()); }}
+              className="shine-btn relative mx-auto mt-auto inline-flex min-h-11 items-center justify-center overflow-hidden rounded-full px-8 text-[12px] font-bold uppercase tracking-[0.24em] text-[#3B2A10] outline-none focus-visible:ring-2 focus-visible:ring-[#6E1226] focus-visible:ring-offset-2 sm:min-h-[52px] sm:px-12 sm:text-[14px]"
+              style={{ background: 'linear-gradient(180deg,#EBCD83 0%,#C39641 48%,#8F661F 100%)', border: '2.5px solid #6B4A14', boxShadow: 'inset 0 0 0 2px #D8B35E, inset 0 0 0 3px #7A5518, 0 5px 9px rgba(60,35,5,.45)', textShadow: '0 1px 0 rgba(255,236,170,.55)' }}
+            >Explore now</a>
+          </div>
         </div>
 
         {/* front of the envelope: three folded panels with faint creases and paper grain */}
