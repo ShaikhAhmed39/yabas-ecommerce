@@ -54,6 +54,7 @@ export default {
         sans: ['"Jost"', 'system-ui', 'sans-serif'],
         display: ['"Cormorant Garamond"', 'Georgia', 'serif'],
         deva: ['"Noto Serif Devanagari"', 'serif'],
+        script: ['"Dancing Script"', 'cursive'],
       },
       animation: {
         'fade-in': 'fadeIn 0.4s ease-out',
