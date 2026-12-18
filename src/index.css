@@ -157,8 +157,6 @@ button.font-display, a.font-display, label.font-display, summary.font-display, s
 /* icon wobble when something is saved or added */
 .fx-wobble{animation:fx-wobble .9s ease-in-out}
 @keyframes fx-wobble{0%{transform:scale(1) rotate(0)}15%{transform:scale(1.28) rotate(-16deg)}30%{transform:scale(1.2) rotate(13deg)}45%{transform:scale(1.15) rotate(-9deg)}60%{transform:scale(1.1) rotate(6deg)}80%{transform:scale(1.03) rotate(-2deg)}100%{transform:scale(1) rotate(0)}}
-/* heart-shaped button that beats like a heart */
-.heart-beat{animation:heart-beat 1.5s ease-in-out infinite;filter:drop-shadow(0 10px 14px rgba(150,20,60,.38))}
-.heart-beat:hover{animation-duration:.9s}
-@keyframes heart-beat{0%,40%,100%{transform:scale(1)}12%{transform:scale(1.12)}24%{transform:scale(1)}32%{transform:scale(1.07)}}
-@media (prefers-reduced-motion:reduce){.fx-wobble,.heart-beat{animation:none}}
+/* wax seal on the gift envelope pulses softly */
+@keyframes seal-beat{0%,40%,100%{transform:translate(-50%,-50%) scale(1)}12%{transform:translate(-50%,-50%) scale(1.1)}24%{transform:translate(-50%,-50%) scale(1)}32%{transform:translate(-50%,-50%) scale(1.06)}}
+@media (prefers-reduced-motion:reduce){.fx-wobble{animation:none}}
