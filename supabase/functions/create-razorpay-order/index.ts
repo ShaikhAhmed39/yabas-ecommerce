@@ -159,7 +159,7 @@ function paymentResponse(
   });
 }
 
-Deno.serve(async (req: Request): Promise<Response> => {
+async function handle(req: Request): Promise<Response> {
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers: corsHeaders });
   }
@@ -628,4 +628,18 @@ Deno.serve(async (req: Request): Promise<Response> => {
     console.error("Unexpected checkout function error:", error);
     return response({ error: "Could not process checkout" }, 500);
   }
+}
+
+// Only the shop's own website may call this from a browser. ALLOWED_ORIGINS (comma separated) can override the list.
+const DEFAULT_ORIGINS = ["https://yabasjewellers.com", "https://www.yabasjewellers.com"];
+
+Deno.serve(async (req: Request): Promise<Response> => {
+  const fromEnv = (Deno.env.get("ALLOWED_ORIGINS") ?? "").split(",").map((v) => v.trim()).filter(Boolean);
+  const allowed = fromEnv.length ? fromEnv : DEFAULT_ORIGINS;
+  const origin = req.headers.get("Origin") ?? "";
+  const res = await handle(req);
+  const headers = new Headers(res.headers);
+  headers.set("Access-Control-Allow-Origin", allowed.includes(origin) ? origin : allowed[0]);
+  headers.set("Vary", "Origin");
+  return new Response(res.body, { status: res.status, headers });
 });
