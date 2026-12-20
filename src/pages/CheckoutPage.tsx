@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { JewelLoader } from '@/components/JewelLoader';
 import { imgVariant } from '@/utils/images';
-import { ArrowLeft, Check, ChevronDown, CheckCircle2, Gift, Lock, ShieldCheck, Tag, Truck, X } from 'lucide-react';
+import { ArrowLeft, Check, ChevronDown, CheckCircle2, Gift, Lock, Minus, Plus, ShieldCheck, Tag, Trash2, Truck, X } from 'lucide-react';
 import { useCart } from '@/context/CartContext';
 import { useAuth } from '@/context/AuthContext';
 import { useProducts } from '@/context/ProductsContext';
@@ -46,7 +46,7 @@ function Field({ label, error, hint, children }: { label: string; error?: string
 
 export function CheckoutPage({ onSignIn }: { onSignIn: () => void }) {
   const { ensureFresh } = useProducts();
-  const { items, totalPrice, clearCart } = useCart();
+  const { items, totalPrice, clearCart, removeFromCart, updateQuantity } = useCart();
   const { user, loading: authLoading } = useAuth();
   const { num, config } = useStoreConfig();
 
@@ -246,8 +246,16 @@ export function CheckoutPage({ onSignIn }: { onSignIn: () => void }) {
           <li key={l.product.id} className="flex gap-3 py-3">
             <div className="relative h-16 w-16 flex-shrink-0 overflow-hidden rounded jewel-panel"><img src={imgVariant(l.product.image_url, 'sm')} alt="" className="h-full w-full object-cover" />
               <span className="absolute -right-0 -top-0 grid h-5 min-w-5 place-items-center rounded-bl bg-onyx-300 px-1 text-[11px] text-gold-100">{l.quantity}</span></div>
-            <div className="min-w-0 flex-1"><p className="line-clamp-2 text-sm text-ink">{l.product.title}</p><p className="text-xs text-ink/60">{formatINR(l.product.selling_price)} each</p></div>
-            <p className="text-sm font-medium text-ink">{formatINR(l.line)}</p>
+            <div className="min-w-0 flex-1"><p className="line-clamp-2 text-sm text-ink">{l.product.title}</p><p className="text-xs text-ink/60">{formatINR(l.product.selling_price)} each</p>
+              <div className="mt-2 inline-flex items-center rounded border border-gold-500/50">
+                <button type="button" onClick={() => updateQuantity(l.product.id, l.quantity - 1)} disabled={paying || l.quantity <= 1} aria-label={`Decrease quantity of ${l.product.title}`} className="grid h-8 w-8 place-items-center text-onyx-300 disabled:opacity-35"><Minus className="h-3.5 w-3.5" /></button>
+                <span className="min-w-6 text-center text-sm" aria-live="polite">{l.quantity}</span>
+                <button type="button" onClick={() => updateQuantity(l.product.id, l.quantity + 1)} disabled={paying || l.quantity >= l.product.stock} aria-label={`Increase quantity of ${l.product.title}`} className="grid h-8 w-8 place-items-center text-onyx-300 disabled:opacity-35"><Plus className="h-3.5 w-3.5" /></button>
+              </div></div>
+            <div className="flex flex-col items-end justify-between">
+              <p className="text-sm font-medium text-ink">{formatINR(l.line)}</p>
+              <button type="button" onClick={() => removeFromCart(l.product.id)} disabled={paying} aria-label={`Remove ${l.product.title} from order`} className="p-1.5 text-ink/50 hover:text-maroon-600 disabled:opacity-35"><Trash2 className="h-4 w-4" /></button>
+            </div>
           </li>
         ))}
       </ul>
