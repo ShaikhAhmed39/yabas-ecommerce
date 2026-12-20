@@ -155,7 +155,7 @@ export function collectionFaqs(category: string, cfg: StoreConfig): Faq[] {
       ? 'For necklaces, the length or drop is listed on the product page; compare it with a necklace you already wear. '
       : '';
   return [
-    { q: `Is Yaba's ${name} real gold?`, a: `No. Our pieces are imitation jewellery with a thin gold-plated finish over a base metal. They are not solid gold and they are not hallmarked. Each product page states the material and finish used.` },
+    { q: `Is Yaba's ${name} real gold?`, a: `No. Our pieces are imitation jewellery with a rich gold-plated finish (sone ka paani) over a durable base metal. They are not solid gold and they are not hallmarked. Each product page states the material and finish used.` },
     { q: `What is Yaba's ${name} made of?`, a: 'The base metal is copper. Larger, lightweight pieces may use a mix of copper and brass. The base is covered with a gold-plated finish. It is imitation jewellery, not solid gold, and the product page lists the material of each piece.' },
     { q: `How long does gold-plated ${name} last?`, a: 'With regular wear and normal care, 1 gram gold plating usually lasts about 1 to 1.5 years, and thicker 1.5 gram plating more than 2 years. Sweat, water, perfume and how you store it change this, so these are estimates, not a guarantee.' },
     { q: 'Are the stones real diamonds?', a: 'No. The stones are high-grade American diamond (AD), a man-made stone that sparkles like diamond. They are not natural diamonds. This is why the jewellery is priced far below real diamond jewellery.' },
