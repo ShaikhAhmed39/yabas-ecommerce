@@ -25,12 +25,25 @@ const QUALITY_STEP = 0.05;
 
 const MAX_COMPRESSION_ATTEMPTS = 9;
 
+export type CompressOptions = {
+  /** Aim for a file no bigger than this (bytes). Default 400 KB. */
+  targetBytes?: number;
+  /** Never drop below this WebP quality (0-1). Default 0.45. */
+  minQuality?: number;
+  /** Mild sharpening after shrinking (0 = off, 0.3 = gentle). Default 0. */
+  sharpen?: number;
+};
+
 export async function compressImageToWebP(
   file: File,
   maxWidth = MAX_WIDTH,
   maxHeight = MAX_HEIGHT,
   quality = INITIAL_QUALITY,
+  options: CompressOptions = {},
 ): Promise<Blob> {
+  const targetBytes = options.targetBytes ?? TARGET_SIZE_BYTES;
+  const minQuality = options.minQuality ?? MIN_QUALITY;
+  const sharpen = options.sharpen ?? 0;
   if (!file) {
     throw new Error('No image file was provided.');
   }
@@ -69,6 +82,8 @@ export async function compressImageToWebP(
   if (!ctx) {
     throw new Error('Canvas is not supported by this browser.');
   }
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
 
   /*
    * Keep the existing Yaba's Jewellery background for now.
@@ -77,7 +92,8 @@ export async function compressImageToWebP(
   ctx.fillStyle = '#FAF9F6';
   ctx.fillRect(0, 0, width, height);
 
-  ctx.drawImage(img, 0, 0, width, height);
+  drawScaled(ctx, img, width, height);
+  if (sharpen > 0) sharpenCanvas(ctx, width, height, sharpen);
 
   /*
    * Release the HTMLImageElement resources as soon as the canvas
@@ -90,21 +106,21 @@ export async function compressImageToWebP(
    * If the result is larger than our target, progressively reduce
    * quality until we reach the target or the safe minimum quality.
    */
-  let currentQuality = Math.min(1, Math.max(MIN_QUALITY, quality));
+  let currentQuality = Math.min(1, Math.max(minQuality, quality));
 
   for (let attempt = 0; attempt < MAX_COMPRESSION_ATTEMPTS; attempt++) {
     const blob = await canvasToWebP(canvas, currentQuality);
 
-    if (blob.size <= TARGET_SIZE_BYTES) {
+    if (blob.size <= targetBytes) {
       return blob;
     }
 
-    if (currentQuality <= MIN_QUALITY) {
+    if (currentQuality <= minQuality) {
       return blob;
     }
 
     currentQuality = Math.max(
-      MIN_QUALITY,
+      minQuality,
       Number((currentQuality - QUALITY_STEP).toFixed(2)),
     );
   }
@@ -113,7 +129,56 @@ export async function compressImageToWebP(
    * This point is only a defensive fallback.
    * The loop normally returns before reaching here.
    */
-  return canvasToWebP(canvas, MIN_QUALITY);
+  return canvasToWebP(canvas, minQuality);
+}
+
+/**
+ * Shrinks in steps of at most half. One big jump (4000 px down to 500 px) skips pixels and makes fine
+ * detail such as chains and stone edges look jagged; stepping down keeps them smooth.
+ */
+function drawScaled(ctx: CanvasRenderingContext2D, img: HTMLImageElement, width: number, height: number): void {
+  let w = img.naturalWidth;
+  let h = img.naturalHeight;
+  let source: CanvasImageSource = img;
+  while (w / 2 > width) {
+    w = Math.round(w / 2);
+    h = Math.round(h / 2);
+    const step = document.createElement('canvas');
+    step.width = w;
+    step.height = h;
+    const sctx = step.getContext('2d');
+    if (!sctx) break;
+    sctx.imageSmoothingEnabled = true;
+    sctx.imageSmoothingQuality = 'high';
+    sctx.drawImage(source, 0, 0, w, h);
+    source = step;
+  }
+  ctx.drawImage(source, 0, 0, width, height);
+}
+
+/** Gentle 3x3 sharpen (edges only, no colour change). `amount` ~0.2-0.4 is subtle. */
+function sharpenCanvas(ctx: CanvasRenderingContext2D, width: number, height: number, amount: number): void {
+  const src = ctx.getImageData(0, 0, width, height);
+  const out = ctx.createImageData(width, height);
+  const a = src.data;
+  const o = out.data;
+  const stride = width * 4;
+  for (let y = 0; y < height; y++) {
+    const up = (y > 0 ? y - 1 : y) * stride;
+    const row = y * stride;
+    const down = (y < height - 1 ? y + 1 : y) * stride;
+    for (let x = 0; x < width; x++) {
+      const l = (x > 0 ? x - 1 : x) * 4;
+      const c = x * 4;
+      const r = (x < width - 1 ? x + 1 : x) * 4;
+      for (let k = 0; k < 3; k++) {
+        const v = a[row + c + k] * (1 + 4 * amount) - amount * (a[up + c + k] + a[down + c + k] + a[row + l + k] + a[row + r + k]);
+        o[row + c + k] = v < 0 ? 0 : v > 255 ? 255 : v;
+      }
+      o[row + c + 3] = a[row + c + 3];
+    }
+  }
+  ctx.putImageData(out, 0, 0);
 }
 
 function loadImage(file: File): Promise<HTMLImageElement> {

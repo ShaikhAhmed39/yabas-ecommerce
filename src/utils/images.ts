@@ -13,7 +13,7 @@ export function productImages(p: Pick<Product, 'image_url' | 'gallery_urls'>): s
 const R2_PHOTO = /^(https:\/\/[^/]+\/p\/[a-z0-9]{6,32})\.webp$/;
 
 /**
- * Smaller copy of a photo for thumbnails: 'sm' (480 px) for cards/cart, 'md' (900 px) for product pages.
+ * Smaller copy of a photo for thumbnails: 'sm' (560 px) for cards/cart, 'md' (1200 px) for product pages.
  * Only photos stored on our R2 images host have these sizes; any other URL is returned unchanged.
  */
 export function imgVariant(url: string | null | undefined, size: 'sm' | 'md'): string {
