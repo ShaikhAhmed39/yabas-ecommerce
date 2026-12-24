@@ -1,27 +1,28 @@
 /** @type {import('tailwindcss').Config} */
 export default {
+  darkMode: ['selector', 'html.dark'],
   content: ['./index.html', './src/**/*.{js,ts,jsx,tsx}'],
   theme: {
     extend: {
       colors: {
         // Ivory (page and card surfaces)
         cream: {
-          50: '#FFFFFF',
-          100: '#FAF8F4',
-          200: '#F3EDE0',
-          300: '#ECE2CF',
-          400: '#E6DFD2',
+          50: 'rgb(var(--cream-50) / <alpha-value>)',
+          100: 'rgb(var(--cream-100) / <alpha-value>)',
+          200: 'rgb(var(--cream-200) / <alpha-value>)',
+          300: 'rgb(var(--cream-300) / <alpha-value>)',
+          400: 'rgb(var(--cream-400) / <alpha-value>)',
         },
         // Gold. Use 600+ for small text on ivory, 300 for text on teal.
         gold: {
-          50: '#FAF5EA',
+          50: 'rgb(var(--gold-50) / <alpha-value>)',
           100: '#F3E9D2',
           200: '#E8D9B8',
           300: '#D9C08A',
           400: '#C9A96A',
           500: '#A98445',
-          600: '#7D6030',
-          700: '#5E4824',
+          600: 'rgb(var(--gold-600) / <alpha-value>)',
+          700: 'rgb(var(--gold-700) / <alpha-value>)',
           800: '#443319',
           900: '#2E2211',
         },
@@ -36,10 +37,10 @@ export default {
         },
         // Deep maroon accent (secondary jewel tone)
         maroon: {
-          300: '#B5655A',
-          400: '#9B4A3E',
-          500: '#8A3B2E',
-          600: '#6E2D23',
+          300: 'rgb(var(--maroon-300) / <alpha-value>)',
+          400: 'rgb(var(--maroon-400) / <alpha-value>)',
+          500: 'rgb(var(--maroon-500) / <alpha-value>)',
+          600: 'rgb(var(--maroon-600) / <alpha-value>)',
           700: '#4F2019',
         },
         accent: {
@@ -47,7 +48,7 @@ export default {
           sage: '#6F8268',
           wine: '#8A3B2E',
         },
-        ink: '#16130F',
+        ink: 'rgb(var(--ink) / <alpha-value>)',
       },
       fontFamily: {
         serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],

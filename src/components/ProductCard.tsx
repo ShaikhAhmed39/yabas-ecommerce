@@ -48,7 +48,7 @@ export function ProductCard({ product, index = 0 }: { product: Product; index?: 
           aria-label={saved ? `Remove ${product.title} from wishlist` : `Save ${product.title} to wishlist`}
           className="absolute right-1 top-1 grid h-11 w-11 place-items-center text-ink transition-transform active:scale-90"
         >
-          <span className="grid h-8 w-8 place-items-center rounded-full bg-white/90 shadow-sm"><Heart className="h-4 w-4" fill={saved ? 'currentColor' : 'none'} /></span>
+          <span className="grid h-8 w-8 place-items-center rounded-full bg-white/90 shadow-sm dark:bg-[#0B0E1A]/85"><Heart className="h-4 w-4" fill={saved ? 'currentColor' : 'none'} /></span>
         </button>
       </div>
 

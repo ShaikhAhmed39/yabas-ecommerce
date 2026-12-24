@@ -29,6 +29,7 @@ import { callFunction } from '@/lib/api';
 import { useSeo } from '@/lib/seo';
 import { go, useRoute } from '@/lib/router';
 import { CookieNotice } from '@/components/CookieNotice';
+import { SkyEffects } from '@/components/SkyEffects';
 import { initAnalytics, track } from '@/lib/analytics';
 import { uploadReturnPhoto } from '@/utils/returnPhotoUpload';
 
@@ -143,6 +144,7 @@ function Shell() {
       <CartDrawer onCheckout={() => { setCartOpen(false); if (user) go('/checkout'); else { setWantsCheckout(true); signIn('Sign in to check out'); } }} />
       <AuthModal open={authOpen} onClose={() => setAuthOpen(false)} title={authTitle} />
       <OfferPopups />
+      {route.name !== 'track' && route.name !== 'orders' && route.name !== 'return' && <SkyEffects />}
       <CookieNotice />
     </div>
   );
