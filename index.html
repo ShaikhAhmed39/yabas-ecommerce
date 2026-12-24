@@ -27,8 +27,10 @@
         function heal(){
           try{if(sessionStorage.getItem('yabas:heal'))return;sessionStorage.setItem('yabas:heal','1')}catch(x){return}
           var go=function(){location.reload()};
-          Promise.all([navigator.serviceWorker?navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(r){return r.unregister()}))}):0,
-            window.caches?caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k)}))}):0]).then(go,go);
+          /* also replace the browser's own saved copy of each built file (a bad copy can be kept for a year) */
+          var urls=[].slice.call(document.querySelectorAll('link[rel=stylesheet],script[src]')).map(function(n){return n.href||n.src}).filter(function(u){return u.indexOf('/assets/')>=0});
+          Promise.all(urls.map(function(u){return fetch(u,{cache:'reload'}).catch(function(){})})).then(function(){return Promise.all([navigator.serviceWorker?navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(r){return r.unregister()}))}):0,
+            window.caches?caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k)}))}):0])}).then(go,go);
         }
         addEventListener('error',function(e){var t=e.target;if(!t||!t.tagName)return;var u=t.href||t.src||'';if(u.indexOf('/assets/')>=0)heal()},true);
         addEventListener('load',function(){setTimeout(function(){
