@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { SearchOverlay } from '@/components/SearchOverlay';
+import { LookToggles } from '@/components/LookToggles';
 import { imgVariant } from '@/utils/images';
 import { Heart, Package, Search, ShoppingCart, User, Truck, LogOut, LayoutDashboard, LogIn } from 'lucide-react';
 import { useCart } from '@/context/CartContext';
@@ -145,6 +146,7 @@ export function Header({ route, onSignIn }: { route: Route; onSignIn: () => void
               <Heart className="h-[22px] w-[22px]" />
               {wish.ids.size > 0 && <span className={badge}>{wish.ids.size}</span>}
             </a>
+            <LookToggles />
             <div ref={acctRef} className="relative hidden lg:block">
               <button onClick={() => setAcctOpen((v) => !v)} className={iconBtn} aria-label="Account" aria-expanded={acctOpen}><User className="h-[22px] w-[22px]" /></button>
               {acctOpen && (

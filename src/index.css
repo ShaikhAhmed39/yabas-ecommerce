@@ -5,12 +5,26 @@
 @tailwind utilities;
 
 @layer base {
+  :root {
+    --cream-50: 255 255 255; --cream-100: 250 248 244; --cream-200: 243 237 224; --cream-300: 236 226 207; --cream-400: 230 223 210;
+    --ink: 22 19 15; --gold-50: 250 245 234; --gold-600: 125 96 48; --gold-700: 94 72 36;
+    --maroon-300: 181 101 90; --maroon-400: 155 74 62; --maroon-500: 138 59 46; --maroon-600: 110 45 35;
+    --surface: 255 255 255;
+  }
+  /* Night mode: a deep midnight blue with the same gold. Chosen by the visitor with the moon button. */
+  html.dark {
+    color-scheme: dark;
+    --cream-50: 22 26 42; --cream-100: 11 14 26; --cream-200: 27 32 52; --cream-300: 38 44 70; --cream-400: 48 55 86;
+    --ink: 238 231 216; --gold-50: 32 29 42; --gold-600: 201 169 106; --gold-700: 217 192 138;
+    --maroon-300: 226 150 138; --maroon-400: 218 133 120; --maroon-500: 218 130 117; --maroon-600: 196 106 93;
+    --surface: 22 26 42;
+  }
   html {
     scroll-behavior: smooth;
   }
   body {
-    background-color: #FAF8F4;
-    color: #16130F;
+    background-color: rgb(var(--cream-100));
+    color: rgb(var(--ink));
     font-family: 'Jost', system-ui, sans-serif;
     line-height: 1.6;
     -webkit-font-smoothing: antialiased;
@@ -164,3 +178,29 @@ button.font-display, a.font-display, label.font-display, summary.font-display, s
 .shine-btn::after{content:"";position:absolute;top:-20%;bottom:-20%;left:-60%;width:40%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.75),transparent);transform:skewX(-20deg);animation:shine-sweep 2.4s ease-in-out infinite}
 @keyframes shine-sweep{0%,35%{left:-60%}75%,100%{left:130%}}
 @media (prefers-reduced-motion:reduce){.shine-btn::after{animation:none;display:none}}
+
+/* ---- Night mode touch-ups: places where one colour name is used for both text and background ---- */
+html.dark .bg-white{background-color:rgb(var(--surface))}
+html.dark .bg-black\/5{background-color:rgba(255,255,255,.06)}
+html.dark .text-onyx-50,html.dark .text-onyx-100,html.dark .text-onyx-200,html.dark .text-onyx-300,html.dark .text-onyx-400{color:rgb(var(--ink))}
+html.dark .border-onyx-300{border-color:rgb(var(--cream-400))}
+html.dark .placeholder\:text-ink\/45::placeholder{color:rgba(238,231,216,.45)}
+/* dark buttons stay dark but get a thin gold edge so they do not melt into the night */
+html.dark .bg-onyx-300{background-color:#05070f;outline:1px solid rgba(201,169,106,.38);outline-offset:-1px}
+html.dark .bg-onyx-300:focus-visible{outline:2px solid #C9A96A;outline-offset:2px}
+html.dark .bg-onyx-200{background-color:#0b0f1d}
+html.dark .text-\[\#1B6E45\]{color:#6FD9A4}
+html.dark .bg-\[\#E5F6EC\]{background-color:rgba(60,190,125,.14)}
+html.dark .bg-\[\#FBEAEE\]{background-color:rgba(220,80,110,.15)}
+html.dark [class*="accent-["]{accent-color:#C9A96A}
+html.dark .bg-white\/50,html.dark .bg-white\/60,html.dark .bg-white\/65,html.dark .bg-white\/70,html.dark .bg-white\/75,html.dark .bg-white\/80,html.dark .bg-white\/85,html.dark .bg-white\/90,html.dark .bg-white\/95{background-color:rgba(22,26,42,.85)}
+/* text that sits on a dark panel or a gold chip keeps a fixed colour in night mode */
+html.dark [class*="text-cream-"]:not([class*=":text-cream-"]){color:#F3EDE0}
+html.dark .bg-gold-100.text-ink,html.dark .bg-gold-200.text-ink,html.dark .bg-gold-300.text-ink,html.dark .bg-gold-400.text-ink,
+html.dark .bg-gold-100.text-onyx-300,html.dark .bg-gold-200.text-onyx-300,html.dark .bg-gold-300.text-onyx-300,html.dark .bg-gold-400.text-onyx-300{color:#16130F}
+html.dark .bg-gold-100:not([class*="text-"]),html.dark .bg-gold-200:not([class*="text-"]),html.dark .bg-gold-300:not([class*="text-"]){color:#16130F}
+html.dark .jaali-teal,html.dark .bg-onyx-400,html.dark .bg-onyx-500{background-color:#070A14}
+html.dark .jaali-maroon{background-color:#0E1222}
+html.dark .scallop-teal,html.dark .scallop-ivory{background:rgb(var(--cream-400))}
+html.dark .frame-gold{border-color:rgb(var(--cream-400))}
+html.dark .jewel-panel{background:linear-gradient(170deg,#1B2036,#12172B)}

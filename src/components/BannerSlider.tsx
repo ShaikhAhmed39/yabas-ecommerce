@@ -28,7 +28,7 @@ export function BannerSlider({ banners }: { banners: Banner[] }) {
   const next = () => setActive((c) => (c + 1) % n);
 
   return (
-    <section id="home" aria-roledescription="carousel" aria-label="Featured collections" className="relative isolate overflow-hidden bg-[#F1E9DA]"
+    <section id="home" aria-roledescription="carousel" aria-label="Featured collections" className="relative isolate overflow-hidden bg-[#F1E9DA] dark:bg-[#161B30]"
       onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} onFocus={() => setPaused(true)} onBlur={() => setPaused(false)}
       onTouchStart={(e) => { touchX.current = e.touches[0].clientX; }}
       onTouchEnd={(e) => {

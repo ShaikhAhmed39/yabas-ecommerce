@@ -74,7 +74,7 @@ function ClassicHero({ feed }: { feed?: { images: string[]; video: string } }) {
   const media = 'absolute inset-0 h-full w-full object-cover';
 
   return (
-    <section id="home" className="relative isolate overflow-hidden bg-gradient-to-b from-[#F1E9DA] to-[#E3D3B6] text-ink">
+    <section id="home" className="relative isolate overflow-hidden bg-gradient-to-b from-[#F1E9DA] to-[#E3D3B6] dark:from-[#10152B] dark:to-[#0B0E1A] text-ink">
       <div className="mx-auto grid max-w-7xl items-center gap-8 px-5 pb-0 pt-0 sm:px-8 lg:min-h-[680px] lg:grid-cols-[1fr_0.9fr] lg:gap-12 lg:px-12 lg:py-0">
         <div className="order-2 mx-auto w-full max-w-xl pb-12 text-center lg:order-1 lg:mx-0 lg:pb-0 lg:text-left">
           <p className="text-[10.5px] tracking-[0.4em] text-gold-700">NEW SEASON · 1 GRAM GOLD</p>
@@ -103,7 +103,7 @@ function ClassicHero({ feed }: { feed?: { images: string[]; video: string } }) {
             }}
           >
             <div className="facet pointer-events-none absolute inset-0 hidden translate-x-4 translate-y-4 bg-gold-500/25 lg:block" aria-hidden />
-            <div className="lg:facet relative aspect-[5/6] w-full overflow-hidden bg-[#ECE2CF] sm:aspect-[16/10] lg:aspect-[4/5]" style={{ ['--cut' as string]: '34px' }}>
+            <div className="lg:facet relative aspect-[5/6] w-full overflow-hidden bg-[#ECE2CF] dark:bg-[#1B2036] sm:aspect-[16/10] lg:aspect-[4/5]" style={{ ['--cut' as string]: '34px' }}>
               {video ? (
                 <video src={video} autoPlay muted loop playsInline preload="metadata" className={media} />
               ) : (
