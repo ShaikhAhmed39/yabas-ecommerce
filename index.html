@@ -20,6 +20,22 @@
     <meta name="twitter:title" content="Yaba's Imitation & Jewellery" />
     <meta name="twitter:description" content="Premium imitation jewellery from Mumbai" />
     <meta name="twitter:image" content="https://yabasjewellers.com/yabas_logo.png" />
+    <script>
+      /* If a built file (style sheet or script) fails to load or arrives empty, for example while a new version is being
+         published, clear the saved copies and the offline helper once, then reload. The flag stops it from looping. */
+      (function(){
+        function heal(){
+          try{if(sessionStorage.getItem('yabas:heal'))return;sessionStorage.setItem('yabas:heal','1')}catch(x){return}
+          var go=function(){location.reload()};
+          Promise.all([navigator.serviceWorker?navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(r){return r.unregister()}))}):0,
+            window.caches?caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k)}))}):0]).then(go,go);
+        }
+        addEventListener('error',function(e){var t=e.target;if(!t||!t.tagName)return;var u=t.href||t.src||'';if(u.indexOf('/assets/')>=0)heal()},true);
+        addEventListener('load',function(){setTimeout(function(){
+          try{var s=document.styleSheets;for(var i=0;i<s.length;i++){var h=s[i].href||'';if(h.indexOf('/assets/')>=0&&(!s[i].cssRules||s[i].cssRules.length===0)){heal();return}}}catch(x){}
+        },1200)});
+      })();
+    </script>
     <script>try{if(localStorage.getItem('yabas:theme')==='dark'){document.documentElement.classList.add('dark')}}catch(e){}</script>
     <style>
       /* no white flash: the page starts in the shop's cream colour with the logo, until the shop is ready */
