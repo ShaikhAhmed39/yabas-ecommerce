@@ -16,3 +16,6 @@ createRoot(document.getElementById('root')!).render(
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {
   window.addEventListener('load', () => { void navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' }).catch(() => undefined); });
 }
+
+// the page loaded properly, so the self-heal in index.html may act again next time
+window.setTimeout(() => { try { sessionStorage.removeItem('yabas:heal'); } catch { /* ignore */ } }, 8000);
