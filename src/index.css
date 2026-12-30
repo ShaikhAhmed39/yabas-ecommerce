@@ -204,3 +204,12 @@ html.dark .jaali-maroon{background-color:#0E1222}
 html.dark .scallop-teal,html.dark .scallop-ivory{background:rgb(var(--cream-400))}
 html.dark .frame-gold{border-color:rgb(var(--cream-400))}
 html.dark .jewel-panel{background:linear-gradient(170deg,#1B2036,#12172B)}
+/* Night mode: text, borders and rings written as "dark colour at some strength" (policy pages) must turn light too */
+html.dark .text-onyx-300\/60{color:rgb(var(--ink) / .6)}
+html.dark .text-onyx-300\/65{color:rgb(var(--ink) / .65)}
+html.dark .text-onyx-300\/70{color:rgb(var(--ink) / .72)}
+html.dark .text-onyx-300\/80{color:rgb(var(--ink) / .85)}
+html.dark .border-onyx-300\/10{border-color:rgba(255,255,255,.1)}
+html.dark .border-onyx-300\/30{border-color:rgba(255,255,255,.22)}
+html.dark .border-onyx-300\/50{border-color:rgba(255,255,255,.35)}
+html.dark .ring-onyx-300\/20{--tw-ring-color:rgba(255,255,255,.2)}
